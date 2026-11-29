@@ -34,6 +34,10 @@ _Avoid_: Piezometric height, water height
 The geological family a Groundwater body belongs to (e.g. Chalk of the Cretaceous, Primary limestones, Quaternary deposits). It's used to separate stacked Groundwater bodies on the map.
 _Avoid_: Layer, aquifer type
 
+**Hydrographic district** (FR: *district hydrographique*):
+The international river basin a Groundwater body reports to under the Water Framework Directive: Escaut, Meuse or Rhin.
+_Avoid_: Basin, catchment
+
 **Status** (FR: *état*):
 How a Station's mean Depth to water for the latest complete month ranks against the same month in its earlier years. It is one of five classes: very low, low, normal, high, very high (FR: *très bas, bas, normal, haut, très haut*). A Groundwater body also has a Status, aggregated from its Stations. See `docs/adr/0001-groundwater-status-method.md`.
 _Avoid_: Alert, anomaly, condition, level

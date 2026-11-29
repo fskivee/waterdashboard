@@ -20,3 +20,10 @@ export function formatMonthFr(yearMonth: YearMonth): string {
   const [year, month] = yearMonth.split('-').map(Number)
   return monthFr.format(new Date(Date.UTC(year, month - 1, 1)))
 }
+
+const areaFr = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 1 })
+
+/** 524 -> "524 km²", 1660 -> "1 660 km²". */
+export function formatAreaKm2(areaKm2: number): string {
+  return `${areaFr.format(areaKm2)} km²`
+}

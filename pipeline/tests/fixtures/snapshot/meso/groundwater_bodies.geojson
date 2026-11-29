@@ -1,0 +1,119 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "code": "BERWM092",
+    "name": "Lias inférieur (Sinémurien) - district de la Meuse",
+    "formation": "Formations du Secondaire Jurassique",
+    "district": "Meuse",
+    "areaKm2": 524.0,
+    "descriptionUrl": "https://environnement.wallonie.be/files/eDocs%20Environnement/Milieux/Eau/DirectiveCadreEau/Data-EDL/FichesMassesEau/FichesMESo/RWM092.pdf"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       5.24,
+       49.64
+      ],
+      [
+       5.34,
+       49.64
+      ],
+      [
+       5.34,
+       49.739999999999995
+      ],
+      [
+       5.24,
+       49.739999999999995
+      ],
+      [
+       5.24,
+       49.64
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "code": "BERWE061",
+    "name": "Sables du Thanétien des Flandres",
+    "formation": "Sables du Tertiaire et Dépôts du Quaternaire",
+    "district": "Escaut",
+    "areaKm2": 389.0,
+    "descriptionUrl": "https://environnement.wallonie.be/files/eDocs%20Environnement/Milieux/Eau/DirectiveCadreEau/Data-EDL/FichesMassesEau/FichesMESo/RWE061.pdf"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       3.3200000000000003,
+       50.67
+      ],
+      [
+       3.42,
+       50.67
+      ],
+      [
+       3.42,
+       50.769999999999996
+      ],
+      [
+       3.3200000000000003,
+       50.769999999999996
+      ],
+      [
+       3.3200000000000003,
+       50.67
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "code": "BERWM094",
+    "name": "Calcaires du Bajocien-Bathonien (Dogger)",
+    "formation": "Formations du Secondaire Jurassique",
+    "district": "Meuse",
+    "areaKm2": 53.0,
+    "descriptionUrl": "https://environnement.wallonie.be/files/eDocs%20Environnement/Milieux/Eau/DirectiveCadreEau/Data-EDL/FichesMassesEau/FichesMESo/RWM094.pdf"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       5.55,
+       49.550000000000004
+      ],
+      [
+       5.6499999999999995,
+       49.550000000000004
+      ],
+      [
+       5.6499999999999995,
+       49.65
+      ],
+      [
+       5.55,
+       49.65
+      ],
+      [
+       5.55,
+       49.550000000000004
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

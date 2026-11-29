@@ -7,21 +7,26 @@ import jsonschema
 import pytest
 
 from dashboard_pipeline.build import build
-from dashboard_pipeline.contract import validate_index
+from dashboard_pipeline.contract import validate_groundwater_body_geometry, validate_index
 
 SNAPSHOT = Path(__file__).parent / "fixtures" / "snapshot"
 
 
 @pytest.fixture(scope="module")
-def index(tmp_path_factory) -> dict:
+def out_dir(tmp_path_factory) -> Path:
     out_dir = tmp_path_factory.mktemp("out")
     build(SNAPSHOT, out_dir)
+    return out_dir
+
+
+@pytest.fixture(scope="module")
+def index(out_dir) -> dict:
     return json.loads((out_dir / "index.json").read_text(encoding="utf-8"))
 
 
 def test_index_validates_against_the_contract(index):
     validate_index(index)
-    assert index["schemaVersion"] == 2
+    assert index["schemaVersion"] == 3
 
 
 def test_as_of_date_is_the_latest_measurement_across_all_series(index):
@@ -82,6 +87,45 @@ def test_station_with_fewer_than_8_earlier_years_has_insufficient_history(index)
         "assessedMonth": "2026-02",
     }
     assert station(index, "PZ9003")["stale"] is False
+
+
+def body(index, code) -> dict:
+    return next(b for b in index["groundwaterBodies"] if b["code"] == code)
+
+
+def test_groundwater_body_entry_carries_its_official_description_and_stations(index):
+    assert body(index, "BERWM092") == {
+        "code": "BERWM092",
+        "name": "Lias inférieur (Sinémurien) - district de la Meuse",
+        "formation": "Formations du Secondaire Jurassique",
+        "district": "Meuse",
+        "areaKm2": 524.0,
+        "descriptionUrl": "https://environnement.wallonie.be/files/eDocs%20Environnement/"
+        "Milieux/Eau/DirectiveCadreEau/Data-EDL/FichesMassesEau/FichesMESo/RWM092.pdf",
+        # PZ9001 is in BERWM092 too, but has no Series, so it isn't on the dashboard.
+        "stationCodes": ["PZ1095", "PZ9003"],
+    }
+
+
+def test_every_groundwater_body_is_listed_even_without_stations(index):
+    assert [b["code"] for b in index["groundwaterBodies"]] == ["BERWE061", "BERWM092", "BERWM094"]
+    assert body(index, "BERWM094")["stationCodes"] == []
+
+
+def test_station_entry_carries_its_groundwater_body_code(index):
+    assert station(index, "PZ1095")["groundwaterBodyCode"] == "BERWM092"
+    assert station(index, "PZ1220")["groundwaterBodyCode"] == "BERWE061"
+
+
+def test_map_geometry_has_one_area_per_body_keyed_by_code_with_its_formation(out_dir):
+    geometry = json.loads((out_dir / "groundwater_bodies.geojson").read_text(encoding="utf-8"))
+    validate_groundwater_body_geometry(geometry)
+    assert [f["properties"] for f in geometry["features"]] == [
+        {"code": "BERWE061", "formation": "Sables du Tertiaire et Dépôts du Quaternaire"},
+        {"code": "BERWM092", "formation": "Formations du Secondaire Jurassique"},
+        {"code": "BERWM094", "formation": "Formations du Secondaire Jurassique"},
+    ]
+    assert all(f["geometry"]["type"] in ("Polygon", "MultiPolygon") for f in geometry["features"])
 
 
 def test_contract_rejects_an_index_without_schema_version(index):

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { SCHEMA_VERSION, type DashboardIndex } from './contract'
+import { SCHEMA_VERSION, type DashboardIndex, type GroundwaterBodyGeometry } from './contract'
 
 /** Pipeline output is served next to the app, under data/. */
 const INDEX_URL = `${import.meta.env.BASE_URL}data/index.json`
@@ -36,4 +36,37 @@ export function useIndex(): IndexState {
     }
   }, [])
   return state
+}
+
+const GROUNDWATER_BODY_GEOMETRY_URL = `${import.meta.env.BASE_URL}data/groundwater_bodies.geojson`
+
+let geometryRequest: Promise<GroundwaterBodyGeometry> | undefined
+
+/** The body areas, fetched once and shared by every map. */
+export function fetchGroundwaterBodyGeometry(): Promise<GroundwaterBodyGeometry> {
+  geometryRequest ??= fetch(GROUNDWATER_BODY_GEOMETRY_URL).then((response) => {
+    if (!response.ok) {
+      geometryRequest = undefined
+      throw new Error(`GET ${GROUNDWATER_BODY_GEOMETRY_URL}: HTTP ${response.status}`)
+    }
+    return response.json() as Promise<GroundwaterBodyGeometry>
+  })
+  return geometryRequest
+}
+
+/** The body areas once loaded; undefined meanwhile, or if they can't be loaded. */
+export function useGroundwaterBodyGeometry(): GroundwaterBodyGeometry | undefined {
+  const [geometry, setGeometry] = useState<GroundwaterBodyGeometry>()
+  useEffect(() => {
+    let cancelled = false
+    fetchGroundwaterBodyGeometry().then(
+      (loaded) => !cancelled && setGeometry(loaded),
+      // The map still shows the Stations without the body areas.
+      (error: Error) => console.warn(error.message),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  return geometry
 }

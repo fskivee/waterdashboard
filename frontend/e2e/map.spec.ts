@@ -1,5 +1,5 @@
-// Post-build browser check: the built site draws its Stations on the map, coloured by Status.
-import { expect, test } from '@playwright/test'
+// Post-build browser check: the built site draws its Stations and Groundwater bodies.
+import { expect, test, type Page } from '@playwright/test'
 import { PNG } from 'pngjs'
 
 // Every Status colour is far from white; only the few faded Stale dots may fall short.
@@ -21,7 +21,7 @@ interface Box {
 }
 
 /** Pixels of the map screenshot clearly not white, outside the legend overlay. */
-function dotPixels(png: PNG, legend: Box): { x: number; y: number }[] {
+function dotPixels(png: PNG, legend: Box = { x: 0, y: 0, width: -1, height: -1 }): { x: number; y: number }[] {
   const pixels = []
   for (let y = 0; y < png.height; y++) {
     for (let x = 0; x < png.width; x++) {
@@ -36,11 +36,21 @@ function dotPixels(png: PNG, legend: Box): { x: number; y: number }[] {
   return pixels
 }
 
-test('the overview map draws the Stations by Status and names them on hover', async ({ page }) => {
+/** Collects page errors, and serves the blank basemap. */
+async function prepare(page: Page): Promise<string[]> {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
   await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({ json: BLANK_STYLE }))
+  return errors
+}
+
+test('the overview map draws the Stations by Status and names them on hover', async ({ page }) => {
+  const errors = await prepare(page)
+  // No body areas here: their outlines would pass for Station dots.
+  await page.route('**/data/groundwater_bodies.geojson', (route) =>
+    route.fulfill({ json: { type: 'FeatureCollection', features: [] } }),
+  )
 
   await page.goto('./')
   await expect(page.getByText(/Données au/)).toBeVisible()
@@ -66,5 +76,42 @@ test('the overview map draws the Stations by Status and names them on hover', as
   const dot = pixels[Math.floor(pixels.length / 2)]
   await page.mouse.move(mapBox.x + dot.x, mapBox.y + dot.y)
   await expect(page.locator('.station-tooltip')).toContainText(/Dernière mesure le/)
+  expect(errors).toEqual([])
+})
+
+test('hovering a Groundwater body names it, and clicking opens its page', async ({ page }) => {
+  const errors = await prepare(page)
+  await page.goto('./')
+  const map = page.locator('.overview-map canvas.maplibregl-canvas')
+  await expect(map).toBeVisible()
+  const mapBox = (await map.boundingBox())!
+
+  // The middle of Wallonia lies inside a body, whatever the Formation.
+  const middle = { x: mapBox.x + mapBox.width / 2, y: mapBox.y + mapBox.height / 2 }
+  await expect(async () => {
+    await page.mouse.move(middle.x + 1, middle.y)
+    await page.mouse.move(middle.x, middle.y)
+    await expect(page.locator('.map-tooltip')).toContainText(/BERW[EMR]\d{3}/, { timeout: 1000 })
+  }).toPass({ timeout: 20_000 })
+  const code = (await page.locator('.map-tooltip-muted').textContent())!
+
+  await page.mouse.click(middle.x, middle.y)
+  await expect(page).toHaveURL(new RegExp(`#/masses-d-eau/${code}$`))
+  await expect(page.getByText('Masse d’eau souterraine', { exact: true })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('a Groundwater body page opens from its URL, with its area on a small map', async ({ page }) => {
+  const errors = await prepare(page)
+  await page.goto('./#/masses-d-eau/BERWM094')
+  await expect(page.getByRole('heading', { name: 'Calcaires du Bajocien-Bathonien (Dogger)' })).toBeVisible()
+  await expect(page.getByText(/Aucune station du réseau piézométrique/)).toBeVisible()
+
+  const map = page.locator('.body-map canvas.maplibregl-canvas')
+  await expect(map).toBeVisible()
+  // The highlighted outline is dark, on a blank basemap.
+  await expect
+    .poll(async () => dotPixels(PNG.sync.read(await map.screenshot())).length, { timeout: 20_000 })
+    .toBeGreaterThan(200)
   expect(errors).toEqual([])
 })

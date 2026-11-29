@@ -12,7 +12,7 @@ A static dashboard of Wallonia's water monitoring data. A Python `pipeline/` tur
 
 - Identifiers and comments are in English. All user-facing text is in French.
 - Depth to water and Groundwater level run in opposite directions: a larger depth means *less* water. State which one a variable holds in its name.
-- `data/` contains raw source snapshots, committed as delivered by SPW. They change only when a new snapshot is dropped in. Fixes and cleaning belong in the pipeline, and they get logged in the import report.
+- `data/` contains raw source snapshots, committed as delivered by SPW. They change only when a new snapshot is dropped in. Fixes and cleaning belong in the pipeline, and they get logged in the import report. The one generated file is `data/meso/groundwater_bodies.geojson`, which only `fetch-groundwater-bodies` writes.
 - The site is fully static: everything the browser needs comes from the pipeline output. Runtime calls to external services are limited to basemap tiles.
 - Source attribution (SPW piezometric network and SPW MESO, CC-BY 4.0) stays visible in the UI footer.
 - The Status logic in `pipeline/` is tested with `pytest`. Run the tests after any change to it.

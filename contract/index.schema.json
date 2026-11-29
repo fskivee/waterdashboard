@@ -5,11 +5,11 @@
   "description": "The index the pipeline writes and the web app loads on start. Bump schemaVersion on any breaking change.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "asOf", "attributions", "stations"],
+  "required": ["schemaVersion", "asOf", "attributions", "groundwaterBodies", "stations"],
   "properties": {
     "schemaVersion": {
       "description": "Version of this contract.",
-      "const": 2
+      "const": 3
     },
     "asOf": {
       "description": "As-of date: the latest measurement across all Series (ISO date).",
@@ -20,6 +20,11 @@
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/attribution" }
+    },
+    "groundwaterBodies": {
+      "description": "Every Groundwater body of the MESO layer, by code. Their areas are in groundwater_bodies.geojson.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/groundwaterBody" }
     },
     "stations": {
       "description": "Every Station that has both registry metadata and a Series.",
@@ -46,18 +51,45 @@
     "station": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["code", "name", "commune", "longitude", "latitude", "lastMeasurementDate", "status", "stale"],
+      "required": ["code", "name", "commune", "longitude", "latitude", "groundwaterBodyCode", "lastMeasurementDate", "status", "stale"],
       "properties": {
         "code": { "description": "Station code, e.g. PZ1095.", "type": "string", "pattern": "^PZ\\d+$" },
         "name": { "type": "string" },
         "commune": { "type": "string" },
         "longitude": { "description": "WGS84 longitude, degrees.", "type": "number", "minimum": -180, "maximum": 180 },
         "latitude": { "description": "WGS84 latitude, degrees.", "type": "number", "minimum": -90, "maximum": 90 },
+        "groundwaterBodyCode": {
+          "description": "The Groundwater body the Station belongs to (registry CODE_MESO), or null.",
+          "oneOf": [{ "$ref": "#/$defs/groundwaterBodyCode" }, { "type": "null" }]
+        },
         "lastMeasurementDate": { "$ref": "#/$defs/isoDate" },
         "status": { "$ref": "#/$defs/stationStatus" },
         "stale": {
           "description": "Stale: the last measurement is more than 60 days before the As-of date. A Stale Station keeps its last Status.",
           "type": "boolean"
+        }
+      }
+    },
+    "groundwaterBodyCode": {
+      "description": "Groundwater body code (MESO CODE_MASSE), e.g. BERWM092.",
+      "type": "string",
+      "pattern": "^BERW[EMR]\\d{3}$"
+    },
+    "groundwaterBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "name", "formation", "district", "areaKm2", "descriptionUrl", "stationCodes"],
+      "properties": {
+        "code": { "$ref": "#/$defs/groundwaterBodyCode" },
+        "name": { "description": "Official French name.", "type": "string", "minLength": 1 },
+        "formation": { "description": "Formation, as SPW names it.", "type": "string", "minLength": 1 },
+        "district": { "description": "Hydrographic district: Escaut, Meuse or Rhin.", "type": "string", "minLength": 1 },
+        "areaKm2": { "description": "Official area, km².", "type": "number", "exclusiveMinimum": 0 },
+        "descriptionUrl": { "description": "The SPW description sheet.", "type": "string", "format": "uri" },
+        "stationCodes": {
+          "description": "Codes of the body's Stations on the dashboard, sorted; may be empty.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^PZ\\d+$" }
         }
       }
     },

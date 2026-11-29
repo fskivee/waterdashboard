@@ -1,12 +1,14 @@
 """Regenerate the tiny fixture snapshot under tests/fixtures/snapshot/.
 
 The snapshot mirrors the layout and quirks of a real SPW delivery in data/:
-a Lambert 72 station shapefile plus one Series spreadsheet per Station. Its
+a Lambert 72 station shapefile plus one Series spreadsheet per Station, and
+the Groundwater body GeoJSON that `fetch-groundwater-bodies` writes. Its
 output is committed; re-run this script only when the fixture must change:
 
     uv run python tests/fixtures/make_snapshot.py
 """
 
+import json
 from datetime import datetime
 from pathlib import Path
 
@@ -16,6 +18,7 @@ import shapefile
 SNAPSHOT = Path(__file__).parent / "snapshot" / "4a-piezo"
 REGISTRY_DIR = SNAPSHOT / "Couche carto Stations"
 SERIES_DIR = SNAPSHOT / "Données stations"
+BODIES_PATH = Path(__file__).parent / "snapshot" / "meso" / "groundwater_bodies.geojson"
 
 # Same projection file as the real delivery.
 LAMBERT72_PRJ = (
@@ -99,8 +102,50 @@ def write_series(filename: str, code: str, name: str, lat: str, lon: str,
     wb.save(SERIES_DIR / filename)
 
 
+def square(longitude: float, latitude: float, half_side: float = 0.05) -> dict:
+    """A small WGS84 square polygon centred on a point."""
+    w, e = longitude - half_side, longitude + half_side
+    s, n = latitude - half_side, latitude + half_side
+    return {"type": "Polygon", "coordinates": [[[w, s], [e, s], [e, n], [w, n], [w, s]]]}
+
+
+SHEETS_URL = ("https://environnement.wallonie.be/files/eDocs%20Environnement/Milieux/Eau/"
+              "DirectiveCadreEau/Data-EDL/FichesMassesEau/FichesMESo/")
+
+# Groundwater bodies, in the layout `fetch-groundwater-bodies` writes. Attributes are
+# copied from the real MESO layer; the geometry is a stand-in square near each body's
+# Stations. BERWM094 has no Station, as in the real network.
+GROUNDWATER_BODIES = [
+    dict(code="BERWM092", name="Lias inférieur (Sinémurien) - district de la Meuse",
+         formation="Formations du Secondaire Jurassique", district="Meuse", areaKm2=524.0,
+         geometry=square(5.29, 49.69)),
+    dict(code="BERWE061", name="Sables du Thanétien des Flandres",
+         formation="Sables du Tertiaire et Dépôts du Quaternaire", district="Escaut",
+         areaKm2=389.0, geometry=square(3.37, 50.72)),
+    dict(code="BERWM094", name="Calcaires du Bajocien-Bathonien (Dogger)",
+         formation="Formations du Secondaire Jurassique", district="Meuse", areaKm2=53.0,
+         geometry=square(5.6, 49.6)),
+]
+
+
+def write_groundwater_bodies() -> None:
+    features = []
+    for body in GROUNDWATER_BODIES:
+        properties = {k: v for k, v in body.items() if k != "geometry"}
+        properties["descriptionUrl"] = f"{SHEETS_URL}{body['code'][2:]}.pdf"
+        features.append({"type": "Feature", "properties": properties, "geometry": body["geometry"]})
+    BODIES_PATH.parent.mkdir(parents=True, exist_ok=True)
+    BODIES_PATH.write_text(
+        json.dumps({"type": "FeatureCollection", "features": features}, ensure_ascii=False, indent=1)
+        + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
 def main() -> None:
     write_registry()
+    write_groundwater_bodies()
     # Monthly readings, then daily ones. Ends on the snapshot's As-of date.
     # The row count is stored as a float, and values carry decimal noise.
     # Status: 16 earlier Februaries from 40.0 m (2010) to 41.5 m (2025); February
