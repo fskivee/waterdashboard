@@ -30,6 +30,22 @@ _Avoid_: Level, depth (unqualified)
 Elevation of the water table above sea level, in metres: ground elevation minus Depth to water. A larger value means more water.
 _Avoid_: Piezometric height, water height
 
+**Well depth** (FR: *profondeur de l'ouvrage*, registry `PROFONDEUR`):
+How far the well itself goes below ground, in metres. It is a fixed well detail, not a measurement: never call it Depth to water or plain "depth".
+_Avoid_: Depth (unqualified), total depth
+
+**Ground elevation** (FR: *altitude du sol*, registry `Z_TOPO`):
+Elevation of the ground surface at a Station above sea level, in metres. It turns Depth to water into Groundwater level; a Station without one has no Groundwater level.
+_Avoid_: Altitude (unqualified), height
+
+**Reference elevation** (FR: *altitude du repère de mesure*, registry `Z_REPERE`):
+Elevation of the fixed point on the well head that readings are taken from, in metres. It is shown as a well detail and isn't used in any computation.
+_Avoid_: Benchmark, datum
+
+**Screen** (FR: *crépine*):
+The slotted section of a well's casing that lets water in, given as the depths below ground of its top and bottom. It tells which part of the aquifer the Station measures.
+_Avoid_: Filter, strainer
+
 **Formation** (FR: *formation aquifère*):
 The geological family a Groundwater body belongs to (e.g. Chalk of the Cretaceous, Primary limestones, Quaternary deposits). It's used to separate stacked Groundwater bodies on the map.
 _Avoid_: Layer, aquifer type

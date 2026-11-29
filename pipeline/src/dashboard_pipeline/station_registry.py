@@ -18,6 +18,23 @@ class Station:
     longitude: float
     latitude: float
     groundwater_body_code: str | None  # the registry's CODE_MESO, None when blank
+    well_code: str
+    former_commune: str
+    nature: str
+    reading_method: str
+    eu_directive_network: bool | None  # None when DCE_RESEAU is neither Oui nor Non
+    # Metres; None where the registry is blank.
+    well_depth_m: float | None  # total depth of the well, not a Depth to water
+    screen_top_depth_m: float | None
+    screen_bottom_depth_m: float | None
+    ground_elevation_m: float | None  # Z_TOPO: no Groundwater level without it
+    reference_elevation_m: float | None
+
+_EU_DIRECTIVE_NETWORK = {"Oui": True, "Non": False}
+
+
+def _text(value: str | None) -> str:
+    return (value or "").strip()
 
 
 def read_stations(shapefile_path: Path) -> list[Station]:
@@ -38,7 +55,17 @@ def read_stations(shapefile_path: Path) -> list[Station]:
                     commune=record["COMMUNE"].strip(),
                     longitude=longitude,
                     latitude=latitude,
-                    groundwater_body_code=(record["CODE_MESO"] or "").strip() or None,
+                    groundwater_body_code=_text(record["CODE_MESO"]) or None,
+                    well_code=_text(record["OUVR_CODE"]),
+                    former_commune=_text(record["ANC_COMMUN"]),
+                    nature=_text(record["OUVR_NAT_D"]),
+                    reading_method=_text(record["TYPE_ENR"]),
+                    eu_directive_network=_EU_DIRECTIVE_NETWORK.get(_text(record["DCE_RESEAU"])),
+                    well_depth_m=record["PROFONDEUR"],
+                    screen_top_depth_m=record["CREPINE_DE"],
+                    screen_bottom_depth_m=record["CREPINE_FI"],
+                    ground_elevation_m=record["Z_TOPO"],
+                    reference_elevation_m=record["Z_REPERE"],
                 )
             )
     return stations

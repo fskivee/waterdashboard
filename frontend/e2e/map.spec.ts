@@ -76,6 +76,11 @@ test('the overview map draws the Stations by Status and names them on hover', as
   const dot = pixels[Math.floor(pixels.length / 2)]
   await page.mouse.move(mapBox.x + dot.x, mapBox.y + dot.y)
   await expect(page.locator('.station-tooltip')).toContainText(/Dernière mesure le/)
+  const code = (await page.locator('.station-tooltip-code').textContent())!
+
+  await page.mouse.click(mapBox.x + dot.x, mapBox.y + dot.y)
+  await expect(page).toHaveURL(new RegExp(`#/stations/${code}$`))
+  await expect(page.getByText('Station', { exact: true })).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -113,5 +118,27 @@ test('a Groundwater body page opens from its URL, with its area on a small map',
   await expect
     .poll(async () => dotPixels(PNG.sync.read(await map.screenshot())).length, { timeout: 20_000 })
     .toBeGreaterThan(200)
+  expect(errors).toEqual([])
+})
+
+test('a Station page opens from its URL and charts its Series', async ({ page }) => {
+  const errors = await prepare(page)
+  const detailRequests: string[] = []
+  page.on('request', (request) => request.url().includes('/data/stations/') && detailRequests.push(request.url()))
+
+  await page.goto('./#/stations/PZ1095')
+  await expect(page.getByRole('heading', { name: 'BEAUBAN' })).toBeVisible()
+
+  const chart = page.locator('.series-chart canvas')
+  await expect(chart).toBeVisible()
+  // The Series line and its axes: far from blank once drawn.
+  await expect
+    .poll(async () => dotPixels(PNG.sync.read(await chart.screenshot())).length, { timeout: 20_000 })
+    .toBeGreaterThan(500)
+  // Only this Station's detail file is fetched.
+  expect(detailRequests).toEqual([expect.stringMatching(/\/data\/stations\/PZ1095\.json$/)])
+
+  await page.getByRole('radio', { name: 'Niveau piézométrique' }).check()
+  await expect(page.getByRole('img', { name: /niveau piézométrique/ })).toBeVisible()
   expect(errors).toEqual([])
 })

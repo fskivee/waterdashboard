@@ -1,0 +1,46 @@
+{
+ "schemaVersion": 3,
+ "code": "PZ9003",
+ "name": "HISTORIQUE COURT",
+ "wellCode": "00/0/0/003",
+ "commune": "Gembloux",
+ "formerCommune": "Gembloux",
+ "nature": "PIEZOMETRE",
+ "wellDepthM": 30.0,
+ "screenTopDepthM": 15.0,
+ "screenBottomDepthM": null,
+ "groundElevationM": null,
+ "referenceElevationM": 160.5,
+ "euDirectiveNetwork": false,
+ "readingMethod": "manuel",
+ "series": {
+  "dates": [
+   "2020-02-15",
+   "2021-02-15",
+   "2022-02-15",
+   "2023-02-15",
+   "2024-02-15",
+   "2025-02-15",
+   "2026-02-15",
+   "2026-03-01",
+   "2026-03-02",
+   "2026-03-03",
+   "2026-03-04",
+   "2026-03-05"
+  ],
+  "depthToWaterM": [
+   8.0,
+   8.1,
+   8.2,
+   8.3,
+   8.4,
+   8.5,
+   8.6,
+   8.2,
+   8.2,
+   8.2,
+   8.2,
+   8.2
+  ]
+ }
+}

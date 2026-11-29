@@ -32,7 +32,8 @@ LAMBERT72_PRJ = (
 )
 
 # Registry records. PZ1095 and PZ1220 are copied from the real shapefile.
-# PZ9001 is a Station with no Series; PZ9003 has too short a Series for a Status.
+# PZ9001 is a Station with no Series; PZ9003 has too short a Series for a Status,
+# no ground elevation (Z_TOPO), and only the top of its screen: the registry allows both.
 STATIONS = [
     dict(OBJECTID=101, CODE_MESO="BERWM092", ID_PZ="1095", OUVR_CODE="67/7/6/003",
          OUVR_NOM="BEAUBAN", COMMUNE="Florenville", ANC_COMMUN="Florenville",
@@ -55,7 +56,7 @@ STATIONS = [
          OUVR_NOM="HISTORIQUE COURT", COMMUNE="Gembloux", ANC_COMMUN="Gembloux",
          OUVR_NAT_C="PZ", OUVR_NAT_D="PIEZOMETRE", DCE_RESEAU="Non",
          TYPE_ENR="manuel", X_LB72=170000.0, Y_LB72=140000.0, Z_REPERE=160.5,
-         Z_TOPO=160.0, PROFONDEUR=30.0, CREPINE_DE=15.0, CREPINE_FI=30.0),
+         Z_TOPO=None, PROFONDEUR=30.0, CREPINE_DE=15.0, CREPINE_FI=None),
 ]
 
 

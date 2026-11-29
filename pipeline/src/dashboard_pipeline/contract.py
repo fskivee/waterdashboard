@@ -24,3 +24,8 @@ def validate_index(index: dict) -> None:
 def validate_groundwater_body_geometry(collection: dict) -> None:
     """Raise jsonschema.ValidationError if the map's body geometry breaks the contract."""
     _validator("groundwater-bodies.schema.json").validate(collection)
+
+
+def validate_station_detail(detail: dict) -> None:
+    """Raise jsonschema.ValidationError if a Station detail file breaks the contract."""
+    _validator("station-detail.schema.json").validate(detail)

@@ -1,8 +1,10 @@
-import { useMemo } from 'react'
-import Map, { Layer, NavigationControl, Source } from 'react-map-gl/maplibre'
+import { useCallback, useMemo, useState } from 'react'
+import Map, { Layer, NavigationControl, Source, type MapLayerMouseEvent } from 'react-map-gl/maplibre'
 import type { FeatureCollection, Point, Position } from 'geojson'
+import { useNavigate } from 'react-router'
 import { useGroundwaterBodyGeometry } from '../data/client'
 import type { StationEntry } from '../data/contract'
+import { stationPath } from '../routes'
 import { stationDotStyle } from '../status'
 import {
   BASEMAP_STYLE,
@@ -10,6 +12,8 @@ import {
   BODY_HIGHLIGHT_COLOR,
   MAP_CONTROLS_FR,
 } from './mapSetup'
+
+const STATIONS_LAYER = 'stations'
 
 type Bounds = [[number, number], [number, number]]
 
@@ -47,11 +51,21 @@ export default function GroundwaterBodyMap({ code, stations }: { code: string; s
         return {
           type: 'Feature',
           geometry: { type: 'Point', coordinates: [station.longitude, station.latitude] },
-          properties: { color, opacity },
+          properties: { code: station.code, color, opacity },
         }
       }),
     }),
     [stations],
+  )
+
+  const navigate = useNavigate()
+  const [overStation, setOverStation] = useState(false)
+  const onClick = useCallback(
+    (event: MapLayerMouseEvent) => {
+      const stationCode = event.features?.[0]?.properties?.code as string | undefined
+      if (stationCode) navigate(stationPath(stationCode))
+    },
+    [navigate],
   )
 
   // Wait for the area, so the map opens framed on it rather than on Wallonia.
@@ -64,6 +78,11 @@ export default function GroundwaterBodyMap({ code, stations }: { code: string; s
       locale={MAP_CONTROLS_FR}
       mapStyle={BASEMAP_STYLE}
       style={{ width: '100%', height: '100%' }}
+      interactiveLayerIds={[STATIONS_LAYER]}
+      cursor={overStation ? 'pointer' : 'grab'}
+      onMouseEnter={() => setOverStation(true)}
+      onMouseLeave={() => setOverStation(false)}
+      onClick={onClick}
     >
       <NavigationControl position="top-right" showCompass={false} />
       <Source id="groundwater-body" type="geojson" data={feature}>
@@ -76,7 +95,7 @@ export default function GroundwaterBodyMap({ code, stations }: { code: string; s
       </Source>
       <Source id="stations" type="geojson" data={stationPoints}>
         <Layer
-          id="stations"
+          id={STATIONS_LAYER}
           type="circle"
           paint={{
             'circle-radius': 5,

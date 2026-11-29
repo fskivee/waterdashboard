@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fskivee.github.io/waterdashboard/contract/station-detail.schema.json",
+  "title": "Station detail",
+  "description": "stations/<code>.json: one per Station in the index, fetched only when its Station page opens. Shares the index's schemaVersion.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "code", "name", "wellCode", "commune", "formerCommune", "nature",
+    "wellDepthM", "screenTopDepthM", "screenBottomDepthM", "groundElevationM",
+    "referenceElevationM", "euDirectiveNetwork", "readingMethod", "series"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 3 },
+    "code": { "description": "Station code, e.g. PZ1095.", "type": "string", "pattern": "^PZ\\d+$" },
+    "name": { "type": "string" },
+    "wellCode": { "description": "SPW well code (registry OUVR_CODE), e.g. 67/7/6/003.", "type": "string" },
+    "commune": { "type": "string" },
+    "formerCommune": { "description": "Former commune (FR: ancienne commune) the well lies in, before the commune mergers (registry ANC_COMMUN).", "type": "string" },
+    "nature": { "description": "Kind of well, as SPW names it (registry OUVR_NAT_D), e.g. PUITS FORE.", "type": "string" },
+    "wellDepthM": {
+      "description": "Total depth of the well below ground, m (registry PROFONDEUR). Not a Depth to water.",
+      "$ref": "#/$defs/nullableMetres"
+    },
+    "screenTopDepthM": { "description": "Top of the screen below ground, m (registry CREPINE_DE).", "$ref": "#/$defs/nullableMetres" },
+    "screenBottomDepthM": { "description": "Bottom of the screen below ground, m (registry CREPINE_FI).", "$ref": "#/$defs/nullableMetres" },
+    "groundElevationM": {
+      "description": "Ground elevation above sea level, m (registry Z_TOPO). Groundwater level = groundElevationM - depthToWaterM; null means no Groundwater level.",
+      "$ref": "#/$defs/nullableMetres"
+    },
+    "referenceElevationM": { "description": "Elevation of the measuring reference point, m (registry Z_REPERE).", "$ref": "#/$defs/nullableMetres" },
+    "euDirectiveNetwork": {
+      "description": "Part of the network reported under the EU Water Framework Directive (registry DCE_RESEAU); null when the registry is blank.",
+      "type": ["boolean", "null"]
+    },
+    "readingMethod": { "description": "How the well is read (registry TYPE_ENR), e.g. manuel.", "type": "string" },
+    "series": {
+      "description": "The full daily Series, oldest first, as two parallel arrays.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dates", "depthToWaterM"],
+      "properties": {
+        "dates": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+        },
+        "depthToWaterM": {
+          "description": "Depth to water on each date, m, to the millimetre. A larger value means less water.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "number" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nullableMetres": { "type": ["number", "null"] }
+  }
+}

@@ -35,7 +35,7 @@ data/  (raw SPW snapshots: xlsx, shapefile)
 You need [uv](https://docs.astral.sh/uv/) and Node.js 24 or later.
 
 ```sh
-# 1. Pipeline: turn the snapshot in data/ into frontend/public/data/index.json
+# 1. Pipeline: turn the snapshot in data/ into frontend/public/data/ (index, body areas, one detail file per Station)
 cd pipeline
 uv sync
 uv run build-data        # --data and --out override the default paths
@@ -53,7 +53,7 @@ npm run test:e2e         # browser check of the build (first: npx playwright ins
 
 The web app reads the pipeline output, so run `build-data` again after a new snapshot lands in `data/`. The output isn't committed. CI regenerates it on every push and deploys `main` to GitHub Pages (`.github/workflows/ci.yml`).
 
-The pipeline output must match the JSON Schema in `contract/`. The pipeline validates every index it writes against that schema, and the web tests validate their fixtures against it. A change to the output starts with the schema, and a breaking change bumps `schemaVersion`.
+The pipeline output must match the JSON Schema in `contract/`. The pipeline validates every file it writes against that schema, and the web tests validate their fixtures against it. A change to the output starts with the schema, and a breaking change bumps `schemaVersion`.
 
 ## Data sources
 
