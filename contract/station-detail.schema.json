@@ -11,7 +11,7 @@
     "referenceElevationM", "euDirectiveNetwork", "readingMethod", "series"
   ],
   "properties": {
-    "schemaVersion": { "const": 3 },
+    "schemaVersion": { "const": 4 },
     "code": { "description": "Station code, e.g. PZ1095.", "type": "string", "pattern": "^PZ\\d+$" },
     "name": { "type": "string" },
     "wellCode": { "description": "SPW well code (registry OUVR_CODE), e.g. 67/7/6/003.", "type": "string" },

@@ -19,7 +19,7 @@ for (const asset of assets) {
 const indexPath = join(dist, 'data', 'index.json')
 if (!existsSync(indexPath)) fail('dist/data/index.json is missing: run the pipeline before building')
 const index = JSON.parse(readFileSync(indexPath, 'utf-8'))
-if (index.schemaVersion !== 3) fail(`unexpected schemaVersion ${index.schemaVersion}`)
+if (index.schemaVersion !== 4) fail(`unexpected schemaVersion ${index.schemaVersion}`)
 if (!index.stations?.length) fail('the index has no Stations')
 
 // Every Station page has its detail file, and nothing else is in stations/.
@@ -32,7 +32,7 @@ if (detailFiles.size !== index.stations.length) {
   fail(`${detailFiles.size} detail files for ${index.stations.length} Stations`)
 }
 const sample = JSON.parse(readFileSync(join(detailsDir, `${index.stations[0].code}.json`), 'utf-8'))
-if (sample.schemaVersion !== 3 || !sample.series?.dates?.length) {
+if (sample.schemaVersion !== 4 || !sample.series?.dates?.length) {
   fail(`the detail file of ${index.stations[0].code} has no Series`)
 }
 
@@ -45,8 +45,14 @@ if (onExpectedMonth < index.stations.length / 2) {
   fail(`only ${onExpectedMonth} Stations are assessed on ${expectedMonth}`)
 }
 
+// Most bodies have 3 or more usable Stations, so a rollup that rates none is broken.
+const ratedBodies = index.groundwaterBodies.filter((b) => b.status.class !== 'insufficientData').length
+if (ratedBodies < index.groundwaterBodies.length / 2) {
+  fail(`only ${ratedBodies} of ${index.groundwaterBodies.length} Groundwater bodies have a Status`)
+}
+
 console.log(
   `smoke check ok: ${assets.length} assets, ${index.stations.length} Stations with detail files, ` +
     `as of ${index.asOf}, ` +
-    `${onExpectedMonth} assessed on ${expectedMonth}`,
+    `${onExpectedMonth} assessed on ${expectedMonth}, ${ratedBodies} bodies rated`,
 )

@@ -30,7 +30,7 @@ def index(out_dir) -> dict:
 
 def test_index_validates_against_the_contract(index):
     validate_index(index)
-    assert index["schemaVersion"] == 3
+    assert index["schemaVersion"] == 4
 
 
 def test_as_of_date_is_the_latest_measurement_across_all_series(index):
@@ -108,6 +108,54 @@ def test_groundwater_body_entry_carries_its_official_description_and_stations(in
         "Milieux/Eau/DirectiveCadreEau/Data-EDL/FichesMassesEau/FichesMESo/RWM092.pdf",
         # PZ9001 is in BERWM092 too, but has no Series, so it isn't on the dashboard.
         "stationCodes": ["PZ1095", "PZ9003"],
+        # PZ9003 has insufficient history, so PZ1095 is the only usable Station.
+        "status": {"class": "insufficientData", "usableStations": 1},
+        "distribution": {
+            "veryLow": 0,
+            "low": 1,
+            "normal": 0,
+            "high": 0,
+            "veryHigh": 0,
+            "insufficientHistory": 1,
+            "stale": 0,
+        },
+    }
+
+
+def test_a_stale_station_counts_as_stale_and_not_towards_its_body_status(index):
+    herinnes_body = body(index, "BERWE061")
+    assert herinnes_body["status"] == {"class": "insufficientData", "usableStations": 0}
+    assert herinnes_body["distribution"]["stale"] == 1
+    assert herinnes_body["distribution"]["veryHigh"] == 0
+
+
+def test_a_body_without_stations_has_insufficient_data_and_an_empty_distribution(index):
+    dogger = body(index, "BERWM094")
+    assert dogger["status"] == {"class": "insufficientData", "usableStations": 0}
+    assert set(dogger["distribution"].values()) == {0}
+
+
+def test_summary_counts_stations_per_category_with_stale_stations_apart(index):
+    # PZ1095 is low; PZ1220 is very high but Stale; PZ9003 has 6 earlier years.
+    assert index["summary"]["stationCounts"] == {
+        "veryLow": 0,
+        "low": 1,
+        "normal": 0,
+        "high": 0,
+        "veryHigh": 0,
+        "insufficientHistory": 1,
+        "stale": 1,
+    }
+
+
+def test_summary_counts_groundwater_bodies_per_class(index):
+    assert index["summary"]["bodyCounts"] == {
+        "veryLow": 0,
+        "low": 0,
+        "normal": 0,
+        "high": 0,
+        "veryHigh": 0,
+        "insufficientData": 3,
     }
 
 
@@ -146,7 +194,7 @@ def test_one_contract_valid_detail_file_per_station_on_the_dashboard(out_dir, in
 def test_station_detail_carries_the_well_details_from_the_registry(out_dir):
     detail = station_detail(out_dir, "PZ1095")
     assert {k: v for k, v in detail.items() if k != "series"} == {
-        "schemaVersion": 3,
+        "schemaVersion": 4,
         "code": "PZ1095",
         "name": "BEAUBAN",
         "wellCode": "67/7/6/003",

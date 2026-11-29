@@ -5,11 +5,11 @@
   "description": "The index the pipeline writes and the web app loads on start. Bump schemaVersion on any breaking change.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "asOf", "attributions", "groundwaterBodies", "stations"],
+  "required": ["schemaVersion", "asOf", "attributions", "summary", "groundwaterBodies", "stations"],
   "properties": {
     "schemaVersion": {
       "description": "Version of this contract.",
-      "const": 3
+      "const": 4
     },
     "asOf": {
       "description": "As-of date: the latest measurement across all Series (ISO date).",
@@ -20,6 +20,16 @@
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/attribution" }
+    },
+    "summary": {
+      "description": "Counts for the overview, computed by the pipeline with the same rule as each body's distribution.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stationCounts", "bodyCounts"],
+      "properties": {
+        "stationCounts": { "$ref": "#/$defs/stationCounts" },
+        "bodyCounts": { "$ref": "#/$defs/bodyCounts" }
+      }
     },
     "groundwaterBodies": {
       "description": "Every Groundwater body of the MESO layer, by code. Their areas are in groundwater_bodies.geojson.",
@@ -78,7 +88,7 @@
     "groundwaterBody": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["code", "name", "formation", "district", "areaKm2", "descriptionUrl", "stationCodes"],
+      "required": ["code", "name", "formation", "district", "areaKm2", "descriptionUrl", "stationCodes", "status", "distribution"],
       "properties": {
         "code": { "$ref": "#/$defs/groundwaterBodyCode" },
         "name": { "description": "Official French name.", "type": "string", "minLength": 1 },
@@ -90,8 +100,76 @@
           "description": "Codes of the body's Stations on the dashboard, sorted; may be empty.",
           "type": "array",
           "items": { "type": "string", "pattern": "^PZ\\d+$" }
+        },
+        "status": { "$ref": "#/$defs/groundwaterBodyStatus" },
+        "distribution": {
+          "description": "The body's Stations per category, Stale Stations apart.",
+          "$ref": "#/$defs/stationCounts"
         }
       }
+    },
+    "count": { "type": "integer", "minimum": 0 },
+    "stationCounts": {
+      "description": "Stations per category. A Stale Station counts as stale, never in its last class.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["veryLow", "low", "normal", "high", "veryHigh", "insufficientHistory", "stale"],
+      "properties": {
+        "veryLow": { "$ref": "#/$defs/count" },
+        "low": { "$ref": "#/$defs/count" },
+        "normal": { "$ref": "#/$defs/count" },
+        "high": { "$ref": "#/$defs/count" },
+        "veryHigh": { "$ref": "#/$defs/count" },
+        "insufficientHistory": { "$ref": "#/$defs/count" },
+        "stale": { "$ref": "#/$defs/count" }
+      }
+    },
+    "bodyCounts": {
+      "description": "Groundwater bodies per class, or with insufficient data.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["veryLow", "low", "normal", "high", "veryHigh", "insufficientData"],
+      "properties": {
+        "veryLow": { "$ref": "#/$defs/count" },
+        "low": { "$ref": "#/$defs/count" },
+        "normal": { "$ref": "#/$defs/count" },
+        "high": { "$ref": "#/$defs/count" },
+        "veryHigh": { "$ref": "#/$defs/count" },
+        "insufficientData": { "$ref": "#/$defs/count" }
+      }
+    },
+    "groundwaterBodyStatus": {
+      "description": "The body's Status (ADR 0001): the median percentile of its usable Stations, or insufficient data below 3.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["class", "medianPercentile"],
+          "properties": {
+            "class": { "enum": ["veryLow", "low", "normal", "high", "veryHigh"] },
+            "medianPercentile": {
+              "description": "0-100, rounded to one decimal. High means more water than usual.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["class", "usableStations"],
+          "properties": {
+            "class": { "const": "insufficientData" },
+            "usableStations": {
+              "description": "Stations that are not Stale and have a Status; the body needs 3.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            }
+          }
+        }
+      ]
     },
     "yearMonth": {
       "description": "A calendar month, e.g. 2026-02.",

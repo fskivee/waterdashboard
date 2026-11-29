@@ -3,15 +3,10 @@ import Map, { Layer, NavigationControl, Source, type MapLayerMouseEvent } from '
 import type { FeatureCollection, Point, Position } from 'geojson'
 import { useNavigate } from 'react-router'
 import { useGroundwaterBodyGeometry } from '../data/client'
-import type { StationEntry } from '../data/contract'
+import type { GroundwaterBodyEntry, StationEntry } from '../data/contract'
 import { stationPath } from '../routes'
-import { stationDotStyle } from '../status'
-import {
-  BASEMAP_STYLE,
-  BODY_FILL_COLOR,
-  BODY_HIGHLIGHT_COLOR,
-  MAP_CONTROLS_FR,
-} from './mapSetup'
+import { bodyPresentation, stationDotStyle } from '../status'
+import { BASEMAP_STYLE, BODY_FILL_OPACITY, BODY_HIGHLIGHT_COLOR, MAP_CONTROLS_FR } from './mapSetup'
 
 const STATIONS_LAYER = 'stations'
 
@@ -34,7 +29,8 @@ function boundsOf(rings: Position[][]): Bounds {
 }
 
 /** A small map of one Groundwater body: its area highlighted, with its Stations. */
-export default function GroundwaterBodyMap({ code, stations }: { code: string; stations: StationEntry[] }) {
+export default function GroundwaterBodyMap({ body, stations }: { body: GroundwaterBodyEntry; stations: StationEntry[] }) {
+  const { code } = body
   const geometry = useGroundwaterBodyGeometry()
   const feature = geometry?.features.find((f) => f.properties.code === code)
   const bounds = useMemo<Bounds | undefined>(() => {
@@ -86,7 +82,7 @@ export default function GroundwaterBodyMap({ code, stations }: { code: string; s
     >
       <NavigationControl position="top-right" showCompass={false} />
       <Source id="groundwater-body" type="geojson" data={feature}>
-        <Layer id="groundwater-body-fill" type="fill" paint={{ 'fill-color': BODY_FILL_COLOR, 'fill-opacity': 0.25 }} />
+        <Layer id="groundwater-body-fill" type="fill" paint={{ 'fill-color': bodyPresentation(body.status.class).color, 'fill-opacity': BODY_FILL_OPACITY }} />
         <Layer
           id="groundwater-body-outline"
           type="line"

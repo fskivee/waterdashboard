@@ -11,6 +11,14 @@ from .contract import (
     validate_station_detail,
 )
 from .groundwater_bodies import GroundwaterBody, read_groundwater_bodies
+from .rollup import (
+    BodyAssessed,
+    BodyRollup,
+    RatedStation,
+    count_bodies_by_category,
+    count_by_category,
+    roll_up,
+)
 from .series_reader import Series, read_series
 from .station_registry import Station, read_stations
 from .status import Assessed, InsufficientHistory, assess_status, is_stale
@@ -56,20 +64,29 @@ def status_entry(status: Assessed | InsufficientHistory) -> dict:
     return entry
 
 
-def station_entry(station: Station, series: Series, as_of: date, body_codes: set[str]) -> dict:
-    """The index entry of a Station that has both registry metadata and a Series."""
+def rate_station(station: Station, series: Series, as_of: date, body_codes: set[str]) -> RatedStation:
+    """A Station's Status and Stale flag, with the body it joins."""
     body_code = station.groundwater_body_code
+    return RatedStation(
+        # Joined on CODE_MESO = CODE_MASSE; a code missing from the MESO layer can't link.
+        groundwater_body_code=body_code if body_code in body_codes else None,
+        status=assess_status(series, as_of),
+        stale=is_stale(series.last_measurement_date, as_of),
+    )
+
+
+def station_entry(station: Station, series: Series, rated: RatedStation) -> dict:
+    """The index entry of a Station that has both registry metadata and a Series."""
     return {
         "code": station.code,
         "name": station.name,
         "commune": station.commune,
         "longitude": round(station.longitude, 6),
         "latitude": round(station.latitude, 6),
-        # Joined on CODE_MESO = CODE_MASSE; a code missing from the MESO layer can't link.
-        "groundwaterBodyCode": body_code if body_code in body_codes else None,
+        "groundwaterBodyCode": rated.groundwater_body_code,
         "lastMeasurementDate": series.last_measurement_date.isoformat(),
-        "status": status_entry(assess_status(series, as_of)),
-        "stale": is_stale(series.last_measurement_date, as_of),
+        "status": status_entry(rated.status),
+        "stale": rated.stale,
     }
 
 
@@ -97,8 +114,15 @@ def station_detail(station: Station, series: Series) -> dict:
     }
 
 
-def groundwater_body_entry(body: GroundwaterBody, station_entries: list[dict]) -> dict:
-    """The index entry of a Groundwater body, with the codes of its Stations."""
+def body_status_entry(rollup: BodyRollup) -> dict:
+    """The contract's view of a Groundwater body Status."""
+    if isinstance(rollup.status, BodyAssessed):
+        return {"class": rollup.status.status_class, "medianPercentile": rollup.status.median_percentile}
+    return {"class": "insufficientData", "usableStations": rollup.status.usable_stations}
+
+
+def groundwater_body_entry(body: GroundwaterBody, station_entries: list[dict], rollup: BodyRollup) -> dict:
+    """The index entry of a Groundwater body: its description, Stations and Status."""
     return {
         "code": body.code,
         "name": body.name,
@@ -107,6 +131,8 @@ def groundwater_body_entry(body: GroundwaterBody, station_entries: list[dict]) -
         "areaKm2": body.area_km2,
         "descriptionUrl": body.description_url,
         "stationCodes": [s["code"] for s in station_entries if s["groundwaterBodyCode"] == body.code],
+        "status": body_status_entry(rollup),
+        "distribution": rollup.distribution,
     }
 
 
@@ -142,15 +168,26 @@ def build(data_dir: Path, out_dir: Path) -> dict:
     dashboard_stations = [
         station for station in sorted(stations, key=lambda s: s.code) if station.code in series_by_code
     ]
-    station_entries = [
-        station_entry(station, series_by_code[station.code], as_of, body_codes)
+    rated_stations = [
+        rate_station(station, series_by_code[station.code], as_of, body_codes)
         for station in dashboard_stations
     ]
+    station_entries = [
+        station_entry(station, series_by_code[station.code], rated)
+        for station, rated in zip(dashboard_stations, rated_stations)
+    ]
+    rollups = {body.code: roll_up(body.code, rated_stations) for body in bodies}
     index = {
         "schemaVersion": SCHEMA_VERSION,
         "asOf": as_of.isoformat(),
         "attributions": ATTRIBUTIONS,
-        "groundwaterBodies": [groundwater_body_entry(body, station_entries) for body in bodies],
+        "summary": {
+            "stationCounts": count_by_category(rated_stations),
+            "bodyCounts": count_bodies_by_category(rollups.values()),
+        },
+        "groundwaterBodies": [
+            groundwater_body_entry(body, station_entries, rollups[body.code]) for body in bodies
+        ],
         "stations": station_entries,
     }
     validate_index(index)

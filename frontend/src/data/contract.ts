@@ -4,7 +4,7 @@
 // test checks the fixtures against them).
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 
-export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSION = 4
 
 /** ISO calendar date, e.g. "2026-03-11". */
 export type IsoDate = string
@@ -53,6 +53,25 @@ export interface StationEntry {
   stale: boolean
 }
 
+/** A Groundwater body's Status (ADR 0001): the median percentile of its usable Stations. */
+export type GroundwaterBodyStatus =
+  | {
+      class: StatusClass
+      /** 0-100, one decimal. High means more water than usual. */
+      medianPercentile: number
+    }
+  | {
+      class: 'insufficientData'
+      /** Stations that are not Stale and have a Status; the body needs 3. */
+      usableStations: number
+    }
+
+/** Stations per category. A Stale Station counts as stale, never in its last class. */
+export type StationCounts = Record<StatusClass | 'insufficientHistory' | 'stale', number>
+
+/** Groundwater bodies per class, or with insufficient data. */
+export type BodyCounts = Record<StatusClass | 'insufficientData', number>
+
 export interface GroundwaterBodyEntry {
   /** Groundwater body code, e.g. "BERWM092". */
   code: string
@@ -67,6 +86,9 @@ export interface GroundwaterBodyEntry {
   descriptionUrl: string
   /** Codes of the body's Stations on the dashboard, sorted; may be empty. */
   stationCodes: string[]
+  status: GroundwaterBodyStatus
+  /** The body's Stations per category, Stale Stations apart. */
+  distribution: StationCounts
 }
 
 export interface DashboardIndex {
@@ -74,6 +96,8 @@ export interface DashboardIndex {
   /** As-of date: the latest measurement across all Series. */
   asOf: IsoDate
   attributions: Attribution[]
+  /** Overview counts, computed by the pipeline with the same rule as each body's distribution. */
+  summary: { stationCounts: StationCounts; bodyCounts: BodyCounts }
   groundwaterBodies: GroundwaterBodyEntry[]
   stations: StationEntry[]
 }

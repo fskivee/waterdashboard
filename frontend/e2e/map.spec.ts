@@ -99,10 +99,12 @@ test('hovering a Groundwater body names it, and clicking opens its page', async 
     await expect(page.locator('.map-tooltip')).toContainText(/BERW[EMR]\d{3}/, { timeout: 1000 })
   }).toPass({ timeout: 20_000 })
   const code = (await page.locator('.map-tooltip-muted').textContent())!
+  await expect(page.locator('.map-tooltip')).toContainText(/centile médian|Données insuffisantes/)
 
   await page.mouse.click(middle.x, middle.y)
   await expect(page).toHaveURL(new RegExp(`#/masses-d-eau/${code}$`))
   await expect(page.getByText('Masse d’eau souterraine', { exact: true })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'État de la masse d’eau' })).toBeVisible()
   expect(errors).toEqual([])
 })
 

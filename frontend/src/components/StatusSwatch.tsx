@@ -1,7 +1,15 @@
-import { presentation, type StatusCategory } from '../status'
+import { bodyPresentation, presentation, type BodyStatusCategory, type StatusCategory } from '../status'
 
-/** The coloured dot of a Status category, as drawn on the map. */
-export default function StatusSwatch({ category }: { category: StatusCategory }) {
-  const { color, opacity } = presentation(category)
-  return <span className="status-swatch" style={{ background: color, opacity }} aria-hidden="true" />
+type SwatchProps = { category: StatusCategory; area?: false } | { category: BodyStatusCategory; area: true }
+
+/** The colour of a Status category as the map draws it: a dot for a Station, a square for a body area. */
+export default function StatusSwatch(props: SwatchProps) {
+  const { color, opacity } = props.area ? bodyPresentation(props.category) : presentation(props.category)
+  return (
+    <span
+      className={props.area ? 'status-swatch status-swatch-area' : 'status-swatch'}
+      style={{ background: color, opacity }}
+      aria-hidden="true"
+    />
+  )
 }
