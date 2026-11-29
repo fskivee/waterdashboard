@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test'
 import { PNG } from 'pngjs'
 
-// Stale dots are a faded light grey; every other Status colour is far from white.
+// Every Status colour is far from white; only the few faded Stale dots may fall short.
 const MIN_DISTANCE_FROM_WHITE = 60
 
 // Serve a blank basemap style instead of OpenFreeMap, so the check needs no network

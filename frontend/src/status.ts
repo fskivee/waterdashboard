@@ -11,7 +11,7 @@ export interface StatusCategoryPresentation {
   label: string
   /** Dot fill on the map and swatch in the legend. */
   color: string
-  /** Stale dots are faded. */
+  /** Swatch opacity; Stale dots keep their class colour at the Stale opacity. */
   opacity: number
 }
 
@@ -23,7 +23,7 @@ export const STATUS_CATEGORIES: readonly StatusCategoryPresentation[] = [
   { category: 'high', label: 'Haut', color: '#67a9cf', opacity: 1 },
   { category: 'veryHigh', label: 'Très haut', color: '#2166ac', opacity: 1 },
   { category: 'insufficientHistory', label: 'Historique insuffisant', color: '#7b8794', opacity: 1 },
-  { category: 'stale', label: 'Obsolète', color: '#b8c0c8', opacity: 0.5 },
+  { category: 'stale', label: 'Obsolète', color: '#7b8794', opacity: 0.35 },
 ]
 
 const PRESENTATION = Object.fromEntries(STATUS_CATEGORIES.map((p) => [p.category, p])) as Record<
@@ -34,7 +34,15 @@ const PRESENTATION = Object.fromEntries(STATUS_CATEGORIES.map((p) => [p.category
 /** Minimum number of earlier years for a Status (ADR 0001). */
 const MIN_REFERENCE_YEARS = 8
 
-/** A Stale Station is drawn and counted as Stale, whatever its last Status. */
+/** A Station dot on the map: its Status colour, faded when the Station is Stale. */
+export function stationDotStyle(station: StationEntry): { color: string; opacity: number } {
+  return {
+    color: PRESENTATION[station.status.class].color,
+    opacity: station.stale ? PRESENTATION.stale.opacity : 1,
+  }
+}
+
+/** A Stale Station is counted as Stale, whatever its last Status. */
 export function stationCategory(station: StationEntry): StatusCategory {
   return station.stale ? 'stale' : station.status.class
 }

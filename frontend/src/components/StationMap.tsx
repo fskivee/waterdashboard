@@ -11,7 +11,7 @@ import Map, {
 } from 'react-map-gl/maplibre'
 import type { FeatureCollection, Point } from 'geojson'
 import type { StationEntry } from '../data/contract'
-import { presentation, stationCategory } from '../status'
+import { stationDotStyle } from '../status'
 import StationTooltip from './StationTooltip'
 
 // The only runtime call to an external service: OpenFreeMap basemap tiles.
@@ -39,7 +39,7 @@ export default function StationMap({ stations }: { stations: StationEntry[] }) {
     () => ({
       type: 'FeatureCollection',
       features: stations.map((station) => {
-        const { color, opacity } = presentation(stationCategory(station))
+        const { color, opacity } = stationDotStyle(station)
         return {
           type: 'Feature',
           geometry: { type: 'Point', coordinates: [station.longitude, station.latitude] },
