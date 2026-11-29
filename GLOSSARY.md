@@ -73,6 +73,14 @@ _Avoid_: Rank, score
 **Insufficient history** (FR: *historique insuffisant*):
 The Status a Station gets when it doesn't have enough earlier years to rank the month. For a Groundwater body the equivalent is *insufficient data*.
 
+**Usable Station** (FR: *station utilisable*):
+A Station that counts towards its Groundwater body's Status: it is not Stale and has a Status (not Insufficient history). A body needs at least 3 of them; with fewer it has *insufficient data* (FR: *données insuffisantes*).
+_Avoid_: Valid station, active station
+
+**Class distribution** (FR: *répartition des stations*):
+How many of a Groundwater body's Stations fall in each Status class, with Insufficient history and Stale Stations counted apart. It is shown next to the body's Status so a median can't hide disagreement.
+_Avoid_: Breakdown, histogram
+
 **Stale** (FR: *obsolète*):
 Said of a Station whose last measurement is much older than the dashboard's as-of date. A stale Station keeps its last Status, drawn faded on the map, but is left out of Groundwater body rollups. Station counts per class (on the overview, and in a Groundwater body's class distribution) list it apart as *obsolète*, not in its last class, even when it has Insufficient history.
 _Avoid_: Inactive, offline, dead

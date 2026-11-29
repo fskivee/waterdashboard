@@ -1,4 +1,4 @@
-import { STATUS_CATEGORIES } from '../status'
+import { bodyPresentation, STATUS_CATEGORIES } from '../status'
 import StatusSwatch from './StatusSwatch'
 
 export default function StatusLegend() {
@@ -10,6 +10,11 @@ export default function StatusLegend() {
           {label}
         </li>
       ))}
+      {/* Body areas share the five class colours; only their grey needs its own entry. */}
+      <li>
+        <StatusSwatch category="insufficientData" area />
+        {bodyPresentation('insufficientData').label} (masse d’eau)
+      </li>
     </ul>
   )
 }

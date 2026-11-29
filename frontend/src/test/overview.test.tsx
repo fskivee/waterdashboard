@@ -76,7 +76,29 @@ describe('overview', () => {
       'Très haut',
       'Historique insuffisant',
       'Obsolète',
+      'Données insuffisantes (masse d’eau)',
     ])
+  })
+
+  it('counts the Groundwater bodies per Status class', async () => {
+    render(<App />)
+    const counts = await screen.findByRole('list', { name: 'Masses d’eau par état' })
+    const countOf = (label: string) =>
+      within(counts).getByText(label).closest('li')?.querySelector('data')?.textContent
+    // No fixture body has 3 usable Stations.
+    expect(countOf('Normal')).toBe('0')
+    expect(countOf('Données insuffisantes')).toBe('3')
+  })
+
+  it('shows the counts the pipeline computed, without recounting the Stations', async () => {
+    const summary = {
+      ...indexFixture.summary,
+      bodyCounts: { ...indexFixture.summary.bodyCounts, veryLow: 2, insufficientData: 1 },
+    }
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ...indexFixture, summary }))))
+    render(<App />)
+    const counts = await screen.findByRole('list', { name: 'Masses d’eau par état' })
+    expect(within(counts).getByText('Très bas').closest('li')?.querySelector('data')).toHaveTextContent('2')
   })
 
   it('counts the Stations per Status class, Stale Stations apart', async () => {

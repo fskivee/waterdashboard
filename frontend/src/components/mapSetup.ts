@@ -23,6 +23,8 @@ export const WALLONIA_BOUNDS: [[number, number], [number, number]] = [
   [6.45, 50.85],
 ]
 
-/** Groundwater body areas: a light fill, and a dark outline on the highlighted one. */
+/** Groundwater body areas: filled with their Status colour, light enough to keep the
+ * Station dots readable on top, with a dark outline on the highlighted one. */
+export const BODY_FILL_OPACITY = 0.3
 export const BODY_FILL_COLOR = '#5b7083'
 export const BODY_HIGHLIGHT_COLOR = '#1f2933'

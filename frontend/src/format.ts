@@ -21,6 +21,13 @@ export function formatMonthFr(yearMonth: YearMonth): string {
   return monthFr.format(new Date(Date.UTC(year, month - 1, 1)))
 }
 
+const percentileFr = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 1 })
+
+/** 13.3 -> "13,3", 25 -> "25". */
+export function formatPercentileFr(percentile: number): string {
+  return percentileFr.format(percentile)
+}
+
 const areaFr = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 1 })
 
 /** 524 -> "524 km²", 1660 -> "1 660 km²". */

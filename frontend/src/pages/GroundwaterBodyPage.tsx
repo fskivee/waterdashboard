@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react'
 import { Link, useParams } from 'react-router'
+import StatusSwatch from '../components/StatusSwatch'
 import type { DashboardIndex } from '../data/contract'
-import { formatAreaKm2 } from '../format'
+import { formatAreaKm2, formatDateFr, formatPercentileFr } from '../format'
 import { stationPath } from '../routes'
-import { describeStatus, presentation } from '../status'
+import { bodyPresentation, describeDistribution, presentation } from '../status'
 
 // MapLibre is heavy; keep it out of the first chunk.
 const GroundwaterBodyMap = lazy(() => import('../components/GroundwaterBodyMap'))
@@ -59,35 +60,87 @@ export default function GroundwaterBodyPage({ index }: { index: DashboardIndex }
             </a>
           </p>
 
-          <h3>Stations</h3>
-          {stations.length === 0 ? (
-            <p>
-              Aucune station du réseau piézométrique ne mesure cette masse d’eau : son état ne peut
-              pas être évalué.
-            </p>
-          ) : (
-            <ul className="body-stations" aria-label="Stations de la masse d’eau">
-              {stations.map((station) => (
-                <li key={station.code}>
-                  <Link to={stationPath(station.code)}>{station.name}</Link>
-                  <span className="muted">
-                    {station.code} · {station.commune}
-                  </span>
-                  <span>
-                    {describeStatus(station)}
-                    {station.stale && <> · {presentation('stale').label}</>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+          <h3>État</h3>
+          <p className="body-status">
+            <StatusSwatch category={body.status.class} area />
+            <strong>{bodyPresentation(body.status.class).label}</strong>
+          </p>
+          <ul className="facts" aria-label="État de la masse d’eau">
+            {body.status.class === 'insufficientData' ? (
+              <li>
+                <span>Stations utilisables</span>
+                <span>{body.status.usableStations} sur 3 requises</span>
+              </li>
+            ) : (
+              <li>
+                <span>Centile médian</span>
+                <span>{formatPercentileFr(body.status.medianPercentile)}</span>
+              </li>
+            )}
+            {stations.length > 0 && (
+              <li>
+                <span>Répartition des stations</span>
+                <span>{describeDistribution(body.distribution)}</span>
+              </li>
+            )}
+          </ul>
+          <p className="muted">
+            {body.status.class === 'insufficientData'
+              ? 'Il faut au moins 3 stations à jour et dotées d’un état pour évaluer la masse d’eau.'
+              : 'Médiane des centiles des stations à jour et dotées d’un état. Les stations obsolètes n’y comptent pas.'}
+          </p>
         </div>
         <div className="body-map">
           <Suspense fallback={<p className="map-loading">Chargement de la carte…</p>}>
-            <GroundwaterBodyMap code={body.code} stations={stations} />
+            <GroundwaterBodyMap body={body} stations={stations} />
           </Suspense>
         </div>
       </div>
+
+      <h3>Stations</h3>
+      {stations.length === 0 ? (
+        <p>
+          Aucune station du réseau piézométrique ne mesure cette masse d’eau : son état ne peut pas
+          être évalué.
+        </p>
+      ) : (
+        <div className="table-scroll">
+          <table className="body-stations" aria-label="Stations de la masse d’eau">
+            <thead>
+              <tr>
+                <th scope="col">Station</th>
+                <th scope="col">État</th>
+                <th scope="col" className="numeric">Centile</th>
+                <th scope="col">Dernière mesure</th>
+                <th scope="col">Obsolète</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stations.map((station) => (
+                <tr key={station.code}>
+                  <th scope="row">
+                    <Link to={stationPath(station.code)}>{station.name}</Link>
+                    <span className="muted">
+                      {station.code} · {station.commune}
+                    </span>
+                  </th>
+                  <td>
+                    <StatusSwatch category={station.status.class} />{' '}
+                    {presentation(station.status.class).label}
+                  </td>
+                  <td className="numeric">
+                    {station.status.class === 'insufficientHistory'
+                      ? '—'
+                      : formatPercentileFr(station.status.percentile)}
+                  </td>
+                  <td>{formatDateFr(station.lastMeasurementDate)}</td>
+                  <td>{station.stale ? 'Oui' : 'Non'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </main>
   )
 }

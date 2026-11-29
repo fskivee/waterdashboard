@@ -86,6 +86,10 @@ body,
   border-radius: 50%;
 }
 
+.status-swatch-area {
+  border-radius: 2px;
+}
+
 .overview-legend {
   position: absolute;
   bottom: 2rem;
@@ -169,8 +173,7 @@ body,
   }
 }
 
-.facts,
-.body-stations {
+.facts {
   display: grid;
   margin: 0;
   padding: 0;
@@ -192,13 +195,47 @@ body,
   color: #52606d;
 }
 
-.body-stations {
-  gap: 0.6rem;
+.body-status {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
 }
 
-.body-stations li {
-  display: grid;
-  gap: 0.05rem;
+.table-scroll {
+  overflow-x: auto;
+}
+
+.body-stations {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.body-stations th,
+.body-stations td {
+  padding: 0.35rem 0.75rem 0.35rem 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #dde2e6;
+}
+
+.body-stations thead th {
+  font-weight: 600;
+  color: #52606d;
+}
+
+.body-stations tbody th {
+  font-weight: normal;
+}
+
+.body-stations tbody th > * {
+  display: block;
+}
+
+.body-stations .numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .body-map {

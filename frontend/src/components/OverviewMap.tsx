@@ -6,17 +6,18 @@ import Map, {
   Source,
   type MapLayerMouseEvent,
 } from 'react-map-gl/maplibre'
-import type { FilterSpecification } from 'maplibre-gl'
+import type { ExpressionSpecification, FilterSpecification } from 'maplibre-gl'
 import type { FeatureCollection, Point } from 'geojson'
 import { useNavigate } from 'react-router'
 import { useGroundwaterBodyGeometry } from '../data/client'
 import type { GroundwaterBodyEntry, StationEntry } from '../data/contract'
 import { groundwaterBodyPath, stationPath } from '../routes'
-import { stationDotStyle } from '../status'
+import { bodyPresentation, stationDotStyle } from '../status'
 import GroundwaterBodyTooltip from './GroundwaterBodyTooltip'
 import {
   BASEMAP_STYLE,
   BODY_FILL_COLOR,
+  BODY_FILL_OPACITY,
   BODY_HIGHLIGHT_COLOR,
   MAP_CONTROLS_FR,
   WALLONIA_BOUNDS,
@@ -60,6 +61,15 @@ export default function OverviewMap({ stations, groundwaterBodies, formation }: 
     () => Object.fromEntries(groundwaterBodies.map((b) => [b.code, b])),
     [groundwaterBodies],
   )
+
+  // Each body area is filled with its Status colour, looked up by code.
+  const bodyFillColor = useMemo<ExpressionSpecification | string>(() => {
+    const fallback = bodyPresentation('insufficientData').color
+    // A match expression needs at least one code.
+    if (groundwaterBodies.length === 0) return fallback
+    const colorsByCode = groundwaterBodies.flatMap((b) => [b.code, bodyPresentation(b.status.class).color])
+    return ['match', ['get', 'code'], ...colorsByCode, fallback] as unknown as ExpressionSpecification
+  }, [groundwaterBodies])
 
   const [hovered, setHovered] = useState<Hovered | null>(null)
   const onMouseMove = useCallback(
@@ -115,7 +125,7 @@ export default function OverviewMap({ stations, groundwaterBodies, formation }: 
             id={BODIES_LAYER}
             type="fill"
             filter={formationFilter}
-            paint={{ 'fill-color': BODY_FILL_COLOR, 'fill-opacity': 0.12 }}
+            paint={{ 'fill-color': bodyFillColor, 'fill-opacity': BODY_FILL_OPACITY }}
           />
           <Layer
             id="groundwater-bodies-outline"

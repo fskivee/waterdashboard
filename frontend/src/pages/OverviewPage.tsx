@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
-import StatusCounts from '../components/StatusCounts'
+import { BodyStatusCounts, StationStatusCounts } from '../components/StatusCounts'
 import StatusLegend from '../components/StatusLegend'
 import type { DashboardIndex } from '../data/contract'
 import { formatDateFr } from '../format'
@@ -26,7 +26,9 @@ export default function OverviewPage({ index }: { index: DashboardIndex }) {
           {' · '}
           {index.stations.length} stations
         </p>
-        <StatusCounts stations={index.stations} />
+        <StationStatusCounts counts={index.summary.stationCounts} />
+        <p>{index.groundwaterBodies.length} masses d’eau</p>
+        <BodyStatusCounts counts={index.summary.bodyCounts} />
         <label className="formation-filter">
           Formation
           <select value={formation} onChange={(event) => setFormation(event.target.value)}>

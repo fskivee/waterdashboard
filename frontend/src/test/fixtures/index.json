@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "asOf": "2026-03-11",
   "attributions": [
     {
@@ -11,6 +11,25 @@
       "licence": "CC-BY 4.0"
     }
   ],
+  "summary": {
+    "stationCounts": {
+      "veryLow": 0,
+      "low": 1,
+      "normal": 0,
+      "high": 0,
+      "veryHigh": 0,
+      "insufficientHistory": 1,
+      "stale": 1
+    },
+    "bodyCounts": {
+      "veryLow": 0,
+      "low": 0,
+      "normal": 0,
+      "high": 0,
+      "veryHigh": 0,
+      "insufficientData": 3
+    }
+  },
   "groundwaterBodies": [
     {
       "code": "BERWE061",
@@ -21,7 +40,20 @@
       "descriptionUrl": "https://environnement.wallonie.be/files/eDocs%20Environnement/Milieux/Eau/DirectiveCadreEau/Data-EDL/FichesMassesEau/FichesMESo/RWE061.pdf",
       "stationCodes": [
         "PZ1220"
-      ]
+      ],
+      "status": {
+        "class": "insufficientData",
+        "usableStations": 0
+      },
+      "distribution": {
+        "veryLow": 0,
+        "low": 0,
+        "normal": 0,
+        "high": 0,
+        "veryHigh": 0,
+        "insufficientHistory": 0,
+        "stale": 1
+      }
     },
     {
       "code": "BERWM092",
@@ -33,7 +65,20 @@
       "stationCodes": [
         "PZ1095",
         "PZ9003"
-      ]
+      ],
+      "status": {
+        "class": "insufficientData",
+        "usableStations": 1
+      },
+      "distribution": {
+        "veryLow": 0,
+        "low": 1,
+        "normal": 0,
+        "high": 0,
+        "veryHigh": 0,
+        "insufficientHistory": 1,
+        "stale": 0
+      }
     },
     {
       "code": "BERWM094",
@@ -42,7 +87,20 @@
       "district": "Meuse",
       "areaKm2": 53.0,
       "descriptionUrl": "https://environnement.wallonie.be/files/eDocs%20Environnement/Milieux/Eau/DirectiveCadreEau/Data-EDL/FichesMassesEau/FichesMESo/RWM094.pdf",
-      "stationCodes": []
+      "stationCodes": [],
+      "status": {
+        "class": "insufficientData",
+        "usableStations": 0
+      },
+      "distribution": {
+        "veryLow": 0,
+        "low": 0,
+        "normal": 0,
+        "high": 0,
+        "veryHigh": 0,
+        "insufficientHistory": 0,
+        "stale": 0
+      }
     }
   ],
   "stations": [

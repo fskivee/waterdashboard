@@ -54,7 +54,7 @@ def assess_status(series: Series, as_of: date) -> Assessed | InsufficientHistory
     n_equal = sum(1 for mm in reference_depth_to_water_mm if mm == assessed_depth_to_water_mm)
     percentile = 100 * (n_deeper + Fraction(n_equal, 2)) / n_reference_years
     return Assessed(
-        status_class=_status_class(percentile),
+        status_class=status_class(percentile),
         percentile=round(float(percentile), 1),
         assessed_month=assessed_month,
     )
@@ -81,7 +81,8 @@ def _is_complete(month: date, as_of: date) -> bool:
     return as_of >= month.replace(day=last_day)
 
 
-def _status_class(percentile: Fraction) -> str:
+def status_class(percentile: Fraction | Decimal | float) -> str:
+    """The class of a percentile, for a Station or a Groundwater body."""
     # Symmetric boundaries: ADR 0001, method detail 6.
     if percentile <= 10:
         return "veryLow"
