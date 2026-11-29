@@ -134,7 +134,7 @@ The import report is a pipeline output for the maintainer. It isn't part of the 
   - the class boundaries at exactly 10/25/75/90;
   - a median with an even number of Stations;
   - Stale Stations excluded from the rollup.
-- **Seam C: the web app fed with fixture JSON.** Vitest + Testing Library render the overview (counts, legend, search), the body page and the Station page from contract-shaped fixtures. Assert on visible French text and on the routes being reachable. Map and chart canvases aren't unit-tested. A post-build smoke check confirms the built site loads its index.
+- **Seam C: the web app fed with fixture JSON.** Vitest + Testing Library render the overview (counts, legend, search), the body page and the Station page from contract-shaped fixtures. Assert on visible French text and on the routes being reachable. Map and chart canvases aren't unit-tested. A post-build smoke check confirms the built site loads its index, and a post-build browser check (Playwright, headless Chromium) loads the built site, fails on console errors and confirms the Stations are drawn on the map.
 - Shared contract fixtures: the web tests' fixture JSON must validate against the same contract definition the pipeline's output is checked against, so the two sides can't drift apart.
 - No prior art exists in the repo. These tests set the pattern for future datasets.
 

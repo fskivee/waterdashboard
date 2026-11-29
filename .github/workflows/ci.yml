@@ -49,6 +49,12 @@ jobs:
           npm run build
           npm run smoke-check
 
+      - name: Browser check
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:

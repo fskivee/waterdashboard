@@ -47,6 +47,7 @@ npm install
 npm run dev
 npm test                 # Vitest
 npm run build            # static site in frontend/dist/, then: npm run smoke-check
+npm run test:e2e         # browser check of the build (first: npx playwright install chromium)
 ```
 
 The web app reads the pipeline output, so run `build-data` again after a new snapshot lands in `data/`. The output isn't committed. CI regenerates it on every push and deploys `main` to GitHub Pages (`.github/workflows/ci.yml`).
