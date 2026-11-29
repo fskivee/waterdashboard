@@ -1,0 +1,58 @@
+import 'maplibre-gl/dist/maplibre-gl.css'
+import { useMemo } from 'react'
+import Map, { Layer, NavigationControl, Source } from 'react-map-gl/maplibre'
+import type { FeatureCollection, Point } from 'geojson'
+import type { StationEntry } from '../data/contract'
+
+// The only runtime call to an external service: OpenFreeMap basemap tiles.
+const BASEMAP_STYLE = 'https://tiles.openfreemap.org/styles/positron'
+
+// MapLibre's control tooltips default to English.
+const MAP_CONTROLS_FR = {
+  'NavigationControl.ZoomIn': 'Zoom avant',
+  'NavigationControl.ZoomOut': 'Zoom arrière',
+  'NavigationControl.ResetBearing': 'Réorienter vers le nord',
+}
+
+// Wallonia, with a little margin.
+const WALLONIA_BOUNDS: [[number, number], [number, number]] = [
+  [2.8, 49.45],
+  [6.45, 50.85],
+]
+
+export default function StationMap({ stations }: { stations: StationEntry[] }) {
+  const stationPoints = useMemo<FeatureCollection<Point>>(
+    () => ({
+      type: 'FeatureCollection',
+      features: stations.map((station) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [station.longitude, station.latitude] },
+        properties: { code: station.code, name: station.name },
+      })),
+    }),
+    [stations],
+  )
+
+  return (
+    <Map
+      initialViewState={{ bounds: WALLONIA_BOUNDS }}
+      locale={MAP_CONTROLS_FR}
+      mapStyle={BASEMAP_STYLE}
+      style={{ width: '100%', height: '100%' }}
+    >
+      <NavigationControl position="top-right" showCompass={false} />
+      <Source id="stations" type="geojson" data={stationPoints}>
+        <Layer
+          id="stations"
+          type="circle"
+          paint={{
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 3.5, 12, 7],
+            'circle-color': '#2b6a99',
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 1,
+          }}
+        />
+      </Source>
+    </Map>
+  )
+}

@@ -14,7 +14,7 @@ How the engineering skills should use this repo's domain documentation when expl
 │   └── 0001-groundwater-status-method.md
 ├── specs/
 ├── pipeline/
-└── web/
+└── frontend/
 ```
 
 ## Use the glossary's vocabulary
