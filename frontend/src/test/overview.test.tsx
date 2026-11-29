@@ -1,13 +1,25 @@
 // Seam C: render the app from contract-valid fixture JSON and check what the viewer reads.
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import indexFixture from './fixtures/index.json'
 
 // The map canvas needs WebGL, which jsdom lacks; it isn't unit-tested.
-vi.mock('../components/StationMap', () => ({
-  default: ({ stations }: { stations: unknown[] }) => (
-    <div data-testid="station-map">{stations.length} stations</div>
+vi.mock('../components/OverviewMap', () => ({
+  default: ({
+    stations,
+    groundwaterBodies,
+    formation,
+  }: {
+    stations: unknown[]
+    groundwaterBodies: unknown[]
+    formation: string | null
+  }) => (
+    <div data-testid="overview-map">
+      {stations.length} stations, {groundwaterBodies.length} masses d’eau, formation :{' '}
+      {formation ?? 'toutes'}
+    </div>
   ),
 }))
 
@@ -27,9 +39,30 @@ describe('overview', () => {
     expect(await screen.findByText(/Données au 11 mars 2026/)).toBeInTheDocument()
   })
 
-  it('draws one dot per Station', async () => {
+  it('draws one dot per Station and every Groundwater body', async () => {
     render(<App />)
-    expect(await screen.findByTestId('station-map')).toHaveTextContent('3 stations')
+    expect(await screen.findByTestId('overview-map')).toHaveTextContent('3 stations, 3 masses d’eau')
+  })
+
+  it('draws the bodies of every Formation by default', async () => {
+    render(<App />)
+    const filter = await screen.findByRole('combobox', { name: 'Formation' })
+    expect(filter).toHaveDisplayValue('Toutes')
+    expect(within(filter).getAllByRole('option').map((o) => o.textContent)).toEqual([
+      'Toutes',
+      'Formations du Secondaire Jurassique',
+      'Sables du Tertiaire et Dépôts du Quaternaire',
+    ])
+    expect(screen.getByTestId('overview-map')).toHaveTextContent('formation : toutes')
+  })
+
+  it('limits the bodies drawn to the chosen Formation', async () => {
+    render(<App />)
+    const filter = await screen.findByRole('combobox', { name: 'Formation' })
+    await userEvent.selectOptions(filter, 'Formations du Secondaire Jurassique')
+    expect(screen.getByTestId('overview-map')).toHaveTextContent(
+      'formation : Formations du Secondaire Jurassique',
+    )
   })
 
   it('explains every Status colour in the legend, in order', async () => {

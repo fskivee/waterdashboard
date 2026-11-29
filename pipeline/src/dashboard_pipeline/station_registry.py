@@ -17,6 +17,7 @@ class Station:
     commune: str
     longitude: float
     latitude: float
+    groundwater_body_code: str | None  # the registry's CODE_MESO, None when blank
 
 
 def read_stations(shapefile_path: Path) -> list[Station]:
@@ -37,6 +38,7 @@ def read_stations(shapefile_path: Path) -> list[Station]:
                     commune=record["COMMUNE"].strip(),
                     longitude=longitude,
                     latitude=latitude,
+                    groundwater_body_code=(record["CODE_MESO"] or "").strip() or None,
                 )
             )
     return stations

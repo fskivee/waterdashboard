@@ -1,0 +1,93 @@
+import { useMemo } from 'react'
+import Map, { Layer, NavigationControl, Source } from 'react-map-gl/maplibre'
+import type { FeatureCollection, Point, Position } from 'geojson'
+import { useGroundwaterBodyGeometry } from '../data/client'
+import type { StationEntry } from '../data/contract'
+import { stationDotStyle } from '../status'
+import {
+  BASEMAP_STYLE,
+  BODY_FILL_COLOR,
+  BODY_HIGHLIGHT_COLOR,
+  MAP_CONTROLS_FR,
+} from './mapSetup'
+
+type Bounds = [[number, number], [number, number]]
+
+function boundsOf(rings: Position[][]): Bounds {
+  let [west, south, east, north] = [Infinity, Infinity, -Infinity, -Infinity]
+  for (const ring of rings) {
+    for (const [longitude, latitude] of ring) {
+      west = Math.min(west, longitude)
+      east = Math.max(east, longitude)
+      south = Math.min(south, latitude)
+      north = Math.max(north, latitude)
+    }
+  }
+  return [
+    [west, south],
+    [east, north],
+  ]
+}
+
+/** A small map of one Groundwater body: its area highlighted, with its Stations. */
+export default function GroundwaterBodyMap({ code, stations }: { code: string; stations: StationEntry[] }) {
+  const geometry = useGroundwaterBodyGeometry()
+  const feature = geometry?.features.find((f) => f.properties.code === code)
+  const bounds = useMemo<Bounds | undefined>(() => {
+    if (!feature) return undefined
+    const { geometry: area } = feature
+    return boundsOf(area.type === 'Polygon' ? area.coordinates : area.coordinates.flat())
+  }, [feature])
+
+  const stationPoints = useMemo<FeatureCollection<Point>>(
+    () => ({
+      type: 'FeatureCollection',
+      features: stations.map((station) => {
+        const { color, opacity } = stationDotStyle(station)
+        return {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [station.longitude, station.latitude] },
+          properties: { color, opacity },
+        }
+      }),
+    }),
+    [stations],
+  )
+
+  // Wait for the area, so the map opens framed on it rather than on Wallonia.
+  if (!geometry) return <p className="map-loading">Chargement de la carte…</p>
+  if (!feature || !bounds) return null
+
+  return (
+    <Map
+      initialViewState={{ bounds, fitBoundsOptions: { padding: 24 } }}
+      locale={MAP_CONTROLS_FR}
+      mapStyle={BASEMAP_STYLE}
+      style={{ width: '100%', height: '100%' }}
+    >
+      <NavigationControl position="top-right" showCompass={false} />
+      <Source id="groundwater-body" type="geojson" data={feature}>
+        <Layer id="groundwater-body-fill" type="fill" paint={{ 'fill-color': BODY_FILL_COLOR, 'fill-opacity': 0.25 }} />
+        <Layer
+          id="groundwater-body-outline"
+          type="line"
+          paint={{ 'line-color': BODY_HIGHLIGHT_COLOR, 'line-width': 2 }}
+        />
+      </Source>
+      <Source id="stations" type="geojson" data={stationPoints}>
+        <Layer
+          id="stations"
+          type="circle"
+          paint={{
+            'circle-radius': 5,
+            'circle-color': ['get', 'color'],
+            'circle-opacity': ['get', 'opacity'],
+            'circle-stroke-color': '#52606d',
+            'circle-stroke-opacity': ['get', 'opacity'],
+            'circle-stroke-width': 0.75,
+          }}
+        />
+      </Source>
+    </Map>
+  )
+}

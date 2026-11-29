@@ -8,10 +8,12 @@ dependencies = [
     "openpyxl>=3.1",
     "pyproj>=3.7",
     "pyshp>=2.3",
+    "shapely>=2.0",
 ]
 
 [project.scripts]
 build-data = "dashboard_pipeline.cli:main"
+fetch-groundwater-bodies = "dashboard_pipeline.fetch_groundwater_bodies:main"
 
 [dependency-groups]
 dev = ["pytest>=8.3"]

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "asOf": "2026-03-11",
   "attributions": [
     {
@@ -11,6 +11,40 @@
       "licence": "CC-BY 4.0"
     }
   ],
+  "groundwaterBodies": [
+    {
+      "code": "BERWE061",
+      "name": "Sables du Thanétien des Flandres",
+      "formation": "Sables du Tertiaire et Dépôts du Quaternaire",
+      "district": "Escaut",
+      "areaKm2": 389.0,
+      "descriptionUrl": "https://environnement.wallonie.be/files/eDocs%20Environnement/Milieux/Eau/DirectiveCadreEau/Data-EDL/FichesMassesEau/FichesMESo/RWE061.pdf",
+      "stationCodes": [
+        "PZ1220"
+      ]
+    },
+    {
+      "code": "BERWM092",
+      "name": "Lias inférieur (Sinémurien) - district de la Meuse",
+      "formation": "Formations du Secondaire Jurassique",
+      "district": "Meuse",
+      "areaKm2": 524.0,
+      "descriptionUrl": "https://environnement.wallonie.be/files/eDocs%20Environnement/Milieux/Eau/DirectiveCadreEau/Data-EDL/FichesMassesEau/FichesMESo/RWM092.pdf",
+      "stationCodes": [
+        "PZ1095",
+        "PZ9003"
+      ]
+    },
+    {
+      "code": "BERWM094",
+      "name": "Calcaires du Bajocien-Bathonien (Dogger)",
+      "formation": "Formations du Secondaire Jurassique",
+      "district": "Meuse",
+      "areaKm2": 53.0,
+      "descriptionUrl": "https://environnement.wallonie.be/files/eDocs%20Environnement/Milieux/Eau/DirectiveCadreEau/Data-EDL/FichesMassesEau/FichesMESo/RWM094.pdf",
+      "stationCodes": []
+    }
+  ],
   "stations": [
     {
       "code": "PZ1095",
@@ -18,6 +52,7 @@
       "commune": "Florenville",
       "longitude": 5.294495,
       "latitude": 49.688369,
+      "groundwaterBodyCode": "BERWM092",
       "lastMeasurementDate": "2026-03-11",
       "status": {
         "class": "low",
@@ -32,6 +67,7 @@
       "commune": "Pecq",
       "longitude": 3.369677,
       "latitude": 50.720067,
+      "groundwaterBodyCode": "BERWE061",
       "lastMeasurementDate": "2025-12-31",
       "status": {
         "class": "veryHigh",
@@ -44,8 +80,9 @@
       "code": "PZ9003",
       "name": "HISTORIQUE COURT",
       "commune": "Gembloux",
-      "longitude": 4.7,
-      "latitude": 50.5,
+      "longitude": 4.651076,
+      "latitude": 50.570373,
+      "groundwaterBodyCode": "BERWM092",
       "lastMeasurementDate": "2026-03-05",
       "status": {
         "class": "insufficientHistory",

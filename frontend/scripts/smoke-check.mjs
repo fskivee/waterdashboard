@@ -19,7 +19,7 @@ for (const asset of assets) {
 const indexPath = join(dist, 'data', 'index.json')
 if (!existsSync(indexPath)) fail('dist/data/index.json is missing: run the pipeline before building')
 const index = JSON.parse(readFileSync(indexPath, 'utf-8'))
-if (index.schemaVersion !== 2) fail(`unexpected schemaVersion ${index.schemaVersion}`)
+if (index.schemaVersion !== 3) fail(`unexpected schemaVersion ${index.schemaVersion}`)
 if (!index.stations?.length) fail('the index has no Stations')
 
 // Most Stations are assessed on the month before the As-of month (ADR 0001, detail 3).
