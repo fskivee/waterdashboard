@@ -1,11 +1,13 @@
 """Build orchestrator: raw snapshot in, output contract out."""
 
 import json
+from datetime import date
 from pathlib import Path
 
 from .contract import SCHEMA_VERSION, validate_index
 from .series_reader import Series, read_series
-from .station_registry import read_stations
+from .station_registry import Station, read_stations
+from .status import Assessed, InsufficientHistory, assess_status, is_stale
 
 # Layout of an SPW groundwater-level delivery, relative to the data directory.
 REGISTRY_PATH = Path("4a-piezo") / "Couche carto Stations" / "RES_PIEZO__STATIONS.shp"
@@ -35,6 +37,31 @@ def read_all_series(series_dir: Path) -> dict[str, Series]:
     return series_by_code
 
 
+def status_entry(status: Assessed | InsufficientHistory) -> dict:
+    """The contract's view of a Status assessment."""
+    if isinstance(status, Assessed):
+        entry: dict = {"class": status.status_class, "percentile": status.percentile}
+    else:
+        entry = {"class": "insufficientHistory", "yearsAvailable": status.years_available}
+    if status.assessed_month is not None:
+        entry["assessedMonth"] = status.assessed_month.strftime("%Y-%m")
+    return entry
+
+
+def station_entry(station: Station, series: Series, as_of: date) -> dict:
+    """The index entry of a Station that has both registry metadata and a Series."""
+    return {
+        "code": station.code,
+        "name": station.name,
+        "commune": station.commune,
+        "longitude": round(station.longitude, 6),
+        "latitude": round(station.latitude, 6),
+        "lastMeasurementDate": series.last_measurement_date.isoformat(),
+        "status": status_entry(assess_status(series, as_of)),
+        "stale": is_stale(series.last_measurement_date, as_of),
+    }
+
+
 def build(data_dir: Path, out_dir: Path) -> dict:
     """Turn the snapshot in `data_dir` into the output contract in `out_dir`."""
     stations = read_stations(data_dir / REGISTRY_PATH)
@@ -44,14 +71,7 @@ def build(data_dir: Path, out_dir: Path) -> dict:
 
     as_of = max(series.last_measurement_date for series in series_by_code.values())
     station_entries = [
-        {
-            "code": station.code,
-            "name": station.name,
-            "commune": station.commune,
-            "longitude": round(station.longitude, 6),
-            "latitude": round(station.latitude, 6),
-            "lastMeasurementDate": series_by_code[station.code].last_measurement_date.isoformat(),
-        }
+        station_entry(station, series_by_code[station.code], as_of)
         for station in sorted(stations, key=lambda s: s.code)
         if station.code in series_by_code
     ]

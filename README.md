@@ -4,7 +4,7 @@ A dashboard of Wallonia's water monitoring data, aimed at water managers, hydrog
 
 The first release covers **groundwater levels**. For each of the ~260 wells in the SPW piezometric network, and for each of the 34 groundwater bodies (*masses d'eau souterraine*), it shows a **Status**: how the latest complete month compares with the same month in earlier years (*très bas → très haut*). It also shows each well's full daily record.
 
-> **Project status:** walking skeleton. The map shows every Station, with no Status yet. See [specs/0001-groundwater-dashboard.md](specs/0001-groundwater-dashboard.md).
+> **Project status:** the map shows every Station coloured by its Status, with a legend and counts per class. Groundwater bodies and the detail pages come next. See [specs/0001-groundwater-dashboard.md](specs/0001-groundwater-dashboard.md).
 
 ## How it works
 

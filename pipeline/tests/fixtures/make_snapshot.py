@@ -29,7 +29,7 @@ LAMBERT72_PRJ = (
 )
 
 # Registry records. PZ1095 and PZ1220 are copied from the real shapefile.
-# PZ9001 is a Station with no Series.
+# PZ9001 is a Station with no Series; PZ9003 has too short a Series for a Status.
 STATIONS = [
     dict(OBJECTID=101, CODE_MESO="BERWM092", ID_PZ="1095", OUVR_CODE="67/7/6/003",
          OUVR_NOM="BEAUBAN", COMMUNE="Florenville", ANC_COMMUN="Florenville",
@@ -48,6 +48,11 @@ STATIONS = [
          OUVR_NAT_C="PZ", OUVR_NAT_D="PIEZOMETRE", DCE_RESEAU="Non",
          TYPE_ENR="manuel", X_LB72=185000.0, Y_LB72=128000.0, Z_REPERE=90.5,
          Z_TOPO=90.0, PROFONDEUR=20.0, CREPINE_DE=10.0, CREPINE_FI=20.0),
+    dict(OBJECTID=901, CODE_MESO="BERWM092", ID_PZ="9003", OUVR_CODE="00/0/0/003",
+         OUVR_NOM="HISTORIQUE COURT", COMMUNE="Gembloux", ANC_COMMUN="Gembloux",
+         OUVR_NAT_C="PZ", OUVR_NAT_D="PIEZOMETRE", DCE_RESEAU="Non",
+         TYPE_ENR="manuel", X_LB72=170000.0, Y_LB72=140000.0, Z_REPERE=160.5,
+         Z_TOPO=160.0, PROFONDEUR=30.0, CREPINE_DE=15.0, CREPINE_FI=30.0),
 ]
 
 
@@ -98,9 +103,14 @@ def main() -> None:
     write_registry()
     # Monthly readings, then daily ones. Ends on the snapshot's As-of date.
     # The row count is stored as a float, and values carry decimal noise.
+    # Status: 16 earlier Februaries from 40.0 m (2010) to 41.5 m (2025); February
+    # 2026 averages 41.35 m, so 2 earlier years are deeper: P = 12.5, low.
+    # The partial March 2026 is much shallower and must be ignored.
     pz1095 = [
         (datetime(2010, 1, 20), 41.58),
+        *[(datetime(2010 + i, 2, 15), 40.0 + 0.1 * i) for i in range(16)],
         (datetime(2010, 3, 23), 41.230000000000004),
+        *[(datetime(2026, 2, day), 41.3 if day <= 14 else 41.4) for day in range(1, 29)],
         (datetime(2026, 3, 9), 39.1),
         (datetime(2026, 3, 10), 39.105000000000004),
         (datetime(2026, 3, 11), 39.11),
@@ -108,8 +118,11 @@ def main() -> None:
     write_series("DESO_PZ1095_Prof_CmdRelAbsCompSolWEB.xlsx", "PZ1095", "BEAUBAN",
                  "49.688369233214", "5.29449486022381", pz1095, float(len(pz1095)))
     # Delivered under a different file name, with an integer row count.
+    # Stale: last measured 2025-12-31. It keeps the Status of December 2025, which
+    # is shallower than all 14 earlier Decembers: P = 100, very high.
     pz1220 = [
         (datetime(2011, 1, 27), 3.16),
+        *[(datetime(2011 + i, 12, 15), 3.5 + 0.05 * i) for i in range(14)],
         (datetime(2025, 12, 30), 3.3000000000000003),
         (datetime(2025, 12, 31), 3.36),
     ]
@@ -119,7 +132,13 @@ def main() -> None:
     pz9002 = [(datetime(2020, 5, 1), 12.0), (datetime(2026, 2, 1), 11.5)]
     write_series("DESO_PZ9002_Prof_CmdRelAbsCompSolWEB.xlsx", "PZ9002", "SANS STATION",
                  "50.4", "4.8", pz9002, float(len(pz9002)))
-
+    # Insufficient history: only 6 Februaries before February 2026.
+    pz9003 = [
+        *[(datetime(2020 + i, 2, 15), 8.0 + 0.1 * i) for i in range(7)],
+        *[(datetime(2026, 3, day), 8.2) for day in range(1, 6)],
+    ]
+    write_series("DESO_PZ9003_Prof_CmdRelAbsCompSolWEB.xlsx", "PZ9003", "HISTORIQUE COURT",
+                 "50.5", "4.7", pz9003, float(len(pz9003)))
 
 if __name__ == "__main__":
     main()

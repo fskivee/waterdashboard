@@ -1,4 +1,4 @@
-import type { IsoDate } from './data/contract'
+import type { IsoDate, YearMonth } from './data/contract'
 
 const longDateFr = new Intl.DateTimeFormat('fr-BE', {
   day: 'numeric',
@@ -11,4 +11,12 @@ const longDateFr = new Intl.DateTimeFormat('fr-BE', {
 export function formatDateFr(isoDate: IsoDate): string {
   const [year, month, day] = isoDate.split('-').map(Number)
   return longDateFr.format(new Date(Date.UTC(year, month - 1, day)))
+}
+
+const monthFr = new Intl.DateTimeFormat('fr-BE', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+/** "2026-02" -> "février 2026". */
+export function formatMonthFr(yearMonth: YearMonth): string {
+  const [year, month] = yearMonth.split('-').map(Number)
+  return monthFr.format(new Date(Date.UTC(year, month - 1, 1)))
 }

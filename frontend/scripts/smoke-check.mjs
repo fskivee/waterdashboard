@@ -19,7 +19,19 @@ for (const asset of assets) {
 const indexPath = join(dist, 'data', 'index.json')
 if (!existsSync(indexPath)) fail('dist/data/index.json is missing: run the pipeline before building')
 const index = JSON.parse(readFileSync(indexPath, 'utf-8'))
-if (index.schemaVersion !== 1) fail(`unexpected schemaVersion ${index.schemaVersion}`)
+if (index.schemaVersion !== 2) fail(`unexpected schemaVersion ${index.schemaVersion}`)
 if (!index.stations?.length) fail('the index has no Stations')
 
-console.log(`smoke check ok: ${assets.length} assets, ${index.stations.length} Stations, as of ${index.asOf}`)
+// Most Stations are assessed on the month before the As-of month (ADR 0001, detail 3).
+const [asOfYear, asOfMonth] = index.asOf.split('-').map(Number)
+const previous = new Date(Date.UTC(asOfYear, asOfMonth - 2, 1))
+const expectedMonth = previous.toISOString().slice(0, 7)
+const onExpectedMonth = index.stations.filter((s) => s.status.assessedMonth === expectedMonth).length
+if (onExpectedMonth < index.stations.length / 2) {
+  fail(`only ${onExpectedMonth} Stations are assessed on ${expectedMonth}`)
+}
+
+console.log(
+  `smoke check ok: ${assets.length} assets, ${index.stations.length} Stations, as of ${index.asOf}, ` +
+    `${onExpectedMonth} assessed on ${expectedMonth}`,
+)

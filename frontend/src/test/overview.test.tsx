@@ -29,7 +29,34 @@ describe('overview', () => {
 
   it('draws one dot per Station', async () => {
     render(<App />)
-    expect(await screen.findByTestId('station-map')).toHaveTextContent('2 stations')
+    expect(await screen.findByTestId('station-map')).toHaveTextContent('3 stations')
+  })
+
+  it('explains every Status colour in the legend, in order', async () => {
+    render(<App />)
+    const legend = await screen.findByRole('list', { name: 'Légende' })
+    expect(within(legend).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Très bas',
+      'Bas',
+      'Normal',
+      'Haut',
+      'Très haut',
+      'Historique insuffisant',
+      'Obsolète',
+    ])
+  })
+
+  it('counts the Stations per Status class, Stale Stations apart', async () => {
+    render(<App />)
+    const counts = await screen.findByRole('list', { name: 'Stations par état' })
+    const countOf = (label: string) =>
+      within(counts).getByText(label).closest('li')?.querySelector('data')?.textContent
+    // PZ1095 is low; PZ1220 is very high but Stale; PZ9003 has 6 earlier years.
+    expect(countOf('Très bas')).toBe('0')
+    expect(countOf('Bas')).toBe('1')
+    expect(countOf('Très haut')).toBe('0')
+    expect(countOf('Historique insuffisant')).toBe('1')
+    expect(countOf('Obsolète')).toBe('1')
   })
 
   it('credits both SPW sources in the footer', async () => {
