@@ -139,8 +139,7 @@ def write_groundwater_bodies() -> None:
         json.dumps({"type": "FeatureCollection", "features": features}, ensure_ascii=False, indent=1)
         + "\n",
         encoding="utf-8",
-        newline="
-",
+        newline="\n",
     )
 
 
