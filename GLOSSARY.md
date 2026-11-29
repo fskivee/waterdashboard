@@ -54,7 +54,7 @@ _Avoid_: Rank, score
 The Status a Station gets when it doesn't have enough earlier years to rank the month. For a Groundwater body the equivalent is *insufficient data*.
 
 **Stale** (FR: *obsolète*):
-Said of a Station whose last measurement is much older than the dashboard's as-of date. A stale Station keeps its last Status but is left out of Groundwater body rollups.
+Said of a Station whose last measurement is much older than the dashboard's as-of date. A stale Station keeps its last Status, drawn faded on the map, but is left out of Groundwater body rollups. Station counts per class (on the overview, and in a Groundwater body's class distribution) list it apart as *obsolète*, not in its last class, even when it has Insufficient history.
 _Avoid_: Inactive, offline, dead
 
 **As-of date** (FR: *date de référence*):

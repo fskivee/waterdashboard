@@ -21,7 +21,7 @@ A re-runnable pipeline turns each new data snapshot into the site's data. The si
 ### Overview and map
 1. As a water manager, I want to open the dashboard and immediately see the overall groundwater situation for Wallonia, so that I can tell in seconds whether there is a drought concern.
 2. As a water manager, I want to see the As-of date prominently, so that I know how recent the data is.
-3. As a water manager, I want summary counts of Stations per Status class, so that I can tell the overall situation at a glance.
+3. As a water manager, I want summary counts of Stations per Status class, so that I can tell the overall situation at a glance. Stale Stations are counted apart, as *obsolète*, so old readings don't weigh on the current picture.
 4. As a water manager, I want summary counts of Groundwater bodies per Status class, so that I can report at the regulatory level.
 5. As a viewer, I want Groundwater bodies drawn as areas coloured by their Status, so that I can see regional patterns.
 6. As a viewer, I want Stations drawn as dots coloured by their Status, so that I can see local variation within a body.
@@ -30,8 +30,8 @@ A re-runnable pipeline turns each new data snapshot into the site's data. The si
 9. As a viewer, I want hovering a Groundwater body to highlight it and show its name, code and Status, so that I can identify it without leaving the map.
 10. As a viewer, I want hovering a Station to show its name, code, Status and last measurement date, so that I can identify it quickly.
 11. As a viewer, I want to click a Station or a body to open its page, so that I can drill down.
-12. As a viewer, I want a legend explaining the Status colours, including the greys for Stale and Insufficient history, so that I read the map correctly.
-13. As a viewer, I want Stale Stations shown faded, so that I don't mistake old information for current information.
+12. As a viewer, I want a legend explaining the Status colours, including the grey for Insufficient history and the faded look of Stale Stations, so that I read the map correctly.
+13. As a viewer, I want Stale Stations shown faded in the colour of their last Status, so that I don't mistake old information for current information.
 14. As a viewer, I want a searchable list of Stations and bodies by name, code or commune, so that I can find "my" well without hunting on the map.
 15. As a member of the public, I want the Status shown with plain French words (*très bas, bas, normal, haut, très haut*), so that I understand it without hydrogeology training.
 16. As a viewer, I want the dashboard to work on a phone, so that I can check it in the field.
@@ -39,7 +39,7 @@ A re-runnable pipeline turns each new data snapshot into the site's data. The si
 ### Groundwater body page
 17. As a water manager, I want to see a body's official name, code, Formation and hydrographic district, so that I know exactly which regulatory unit I'm looking at.
 18. As a water manager, I want to see the body's Status and the median percentile it comes from, so that I understand how strong the signal is.
-19. As a water manager, I want to see how the body's Stations are spread across Status classes (e.g. "12 normal, 5 low, 2 very low"), so that I can tell whether the median hides disagreement.
+19. As a water manager, I want to see how the body's Stations are spread across Status classes (e.g. "12 normal, 5 low, 2 very low"), with Stale Stations counted apart as on the overview, so that I can tell whether the median hides disagreement.
 20. As a water manager, I want "insufficient data" shown when fewer than 3 non-Stale Stations are usable, so that I don't over-trust a single well.
 21. As a hydrogeologist, I want a table of the body's Stations with their Status, percentile, last measurement date and Stale flag, so that I can inspect each one.
 22. As a hydrogeologist, I want the body's area and its Stations highlighted on a small map, so that I can see where the body lies.
@@ -82,7 +82,7 @@ A re-runnable pipeline turns each new data snapshot into the site's data. The si
 - **Groundwater body reader**: reads the committed, simplified body GeoJSON plus the description table (code, name, Formation, district, area, link to the description sheet).
 - **Groundwater body fetcher**: a separate command, not part of the normal build. It downloads the official MESO GeoPackage, reprojects it from EPSG:3812 to WGS84, simplifies it, and writes the committed GeoJSON.
 - **Status module** (deep module, pure): takes one Station's Series and the As-of date and returns the Status assessment: the assessed month, the percentile, the class (or insufficient history with the years available), and the monthly historical distribution used for the Station-page band. It applies ADR 0001 exactly: monthly means, latest complete month, percentile against all earlier years for that calendar month, ranking flipped because a larger depth means less water, an 8-year minimum, and five classes at 10/25/75/90.
-- **Rollup module** (pure): given the Stations of one Groundwater body, their Statuses and Stale flags, returns the body Status: the median percentile of non-Stale Stations, mapped to a class, or insufficient data below 3; plus the class distribution.
+- **Rollup module** (pure): given the Stations of one Groundwater body, their Statuses and Stale flags, returns the body Status: the median percentile of non-Stale Stations, mapped to a class, or insufficient data below 3; plus the class distribution, with Stale Stations counted apart. The same counting function produces the overview's summary counts.
 - **Build orchestrator**: joins Stations to Series by Station code and to bodies by `CODE_MESO` = `CODE_MASSE`. It sets the As-of date (the latest measurement across all Series), flags Stale Stations (last measurement more than 60 days before the As-of date), computes Groundwater level as `Z_TOPO` minus Depth to water where `Z_TOPO` exists, and writes the output contract and the import report.
 
 **Web (Vite + React + TypeScript):**
@@ -99,7 +99,7 @@ A re-runnable pipeline turns each new data snapshot into the site's data. The si
 
 The contract is versioned, carrying a schema version, and both sides test against it. It has three parts:
 
-- **Index**: As-of date, schema version, source attributions, and summary counts.
+- **Index**: As-of date, schema version, source attributions, and summary counts (Stations per class with Stale Stations apart, and Groundwater bodies per class). The pipeline computes every count with the same rule as the body class distributions, so the web app only displays them.
   - **Groundwater bodies**: one entry per body with code, name, Formation, district, area, description-sheet link, Status (class, median percentile or insufficient data), class distribution and Station codes.
   - **Stations**: one entry per Station with code, name, commune, WGS84 coordinates, Groundwater body code (nullable), Status (class, percentile, assessed month, or insufficient history with years available), last measurement date, Stale flag, and whether a Groundwater level is available.
 - **Body geometry**: a GeoJSON FeatureCollection of the Groundwater bodies, keyed by code, carrying Formation.
