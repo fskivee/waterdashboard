@@ -13,8 +13,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=REPO_ROOT / "data",
                         help="raw snapshot directory (default: data/)")
-    parser.add_argument("--out", type=Path, default=REPO_ROOT / "web" / "public" / "data",
-                        help="output directory (default: web/public/data/)")
+    parser.add_argument("--out", type=Path, default=REPO_ROOT / "frontend" / "public" / "data",
+                        help="output directory (default: frontend/public/data/)")
     args = parser.parse_args()
 
     started = time.perf_counter()

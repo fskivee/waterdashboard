@@ -24,12 +24,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install
         run: |
           uv sync --locked --directory pipeline
-          npm ci --prefix web
+          npm ci --prefix frontend
 
       - name: Pipeline
         run: uv run --directory pipeline build-data
@@ -38,13 +38,13 @@ jobs:
         run: uv run --directory pipeline pytest
 
       - name: Web typecheck and tests
-        working-directory: web
+        working-directory: frontend
         run: |
           npm run typecheck
           npm test
 
       - name: Build site
-        working-directory: web
+        working-directory: frontend
         run: |
           npm run build
           npm run smoke-check
@@ -52,7 +52,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
-          path: web/dist
+          path: frontend/dist
 
   deploy:
     if: github.ref == 'refs/heads/main'

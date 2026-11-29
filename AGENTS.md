@@ -1,6 +1,6 @@
 # AGENTS.md
 
-A static dashboard of Wallonia's water monitoring data. A Python `pipeline/` turns the raw snapshots in `data/` into JSON, and a React `web/` app renders that JSON. Groundwater levels are the first dataset, and more will follow.
+A static dashboard of Wallonia's water monitoring data. A Python `pipeline/` turns the raw snapshots in `data/` into JSON, and a React `frontend/` app renders that JSON. Groundwater levels are the first dataset, and more will follow.
 
 ## Before you work
 

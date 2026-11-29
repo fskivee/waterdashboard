@@ -12,7 +12,7 @@ The first release covers **groundwater levels**. For each of the ~260 wells in t
 data/  (raw SPW snapshots: xlsx, shapefile)
   └─► pipeline/  (Python: import, reproject, compute Status)
         └─► JSON  (index + one file per station)
-              └─► web/  (React + MapLibre + ECharts, static build)
+              └─► frontend/  (React + MapLibre + ECharts, static build)
                     └─► GitHub Pages  ·  Docker (nginx)
 ```
 
@@ -25,7 +25,7 @@ data/  (raw SPW snapshots: xlsx, shapefile)
 |--------------|---------------------------------------------------|
 | `data/`      | Raw source data snapshots, committed as delivered |
 | `pipeline/`  | Python data pipeline (`uv`, `pytest`)             |
-| `web/`       | Vite + React + TypeScript front end (Vitest)      |
+| `frontend/`  | Vite + React + TypeScript front end (Vitest)      |
 | `contract/`  | JSON Schema of the pipeline → web output contract |
 | `specs/`     | Feature specifications                            |
 | `docs/adr/`  | Architecture decision records                     |
@@ -35,18 +35,18 @@ data/  (raw SPW snapshots: xlsx, shapefile)
 You need [uv](https://docs.astral.sh/uv/) and Node.js 24 or later.
 
 ```sh
-# 1. Pipeline: turn the snapshot in data/ into web/public/data/index.json
+# 1. Pipeline: turn the snapshot in data/ into frontend/public/data/index.json
 cd pipeline
 uv sync
 uv run build-data        # --data and --out override the default paths
 uv run pytest
 
 # 2. Web app: serve it locally at http://localhost:5173
-cd ../web
+cd ../frontend
 npm install
 npm run dev
 npm test                 # Vitest
-npm run build            # static site in web/dist/, then: npm run smoke-check
+npm run build            # static site in frontend/dist/, then: npm run smoke-check
 ```
 
 The web app reads the pipeline output, so run `build-data` again after a new snapshot lands in `data/`. The output isn't committed. CI regenerates it on every push and deploys `main` to GitHub Pages (`.github/workflows/ci.yml`).

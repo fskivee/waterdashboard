@@ -1,5 +1,5 @@
 {
-  "name": "waterdashboard-web",
+  "name": "waterdashboard-frontend",
   "private": true,
   "version": "0.0.0",
   "type": "module",
