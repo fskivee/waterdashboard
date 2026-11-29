@@ -40,8 +40,77 @@ body,
 }
 
 .overview-summary {
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
   padding: 0.5rem 1rem;
+}
+
+.overview-summary p {
+  margin: 0;
+}
+
+.status-counts,
+.status-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.status-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.9rem;
+}
+
+.status-counts li,
+.status-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.status-counts data {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-swatch {
+  display: inline-block;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid #52606d;
+  border-radius: 50%;
+}
+
+.overview-legend {
+  position: absolute;
+  bottom: 2rem;
+  left: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #dde2e6;
+  border-radius: 4px;
+}
+
+.status-legend {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.station-tooltip {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.8rem;
+}
+
+.station-tooltip-code,
+.station-tooltip-stale {
+  color: #52606d;
 }
 
 .overview-map {

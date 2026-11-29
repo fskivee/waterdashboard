@@ -17,7 +17,7 @@ describe('index contract', () => {
     expect(validate(indexFixture), JSON.stringify(validate.errors)).toBe(true)
   })
 
-  it('rejects an index with an unknown schema version', () => {
-    expect(validator()({ ...indexFixture, schemaVersion: 2 })).toBe(false)
+  it('rejects an index from an older schema version', () => {
+    expect(validator()({ ...indexFixture, schemaVersion: 1 })).toBe(false)
   })
 })

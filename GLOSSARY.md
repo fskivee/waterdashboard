@@ -38,6 +38,18 @@ _Avoid_: Layer, aquifer type
 How a Station's mean Depth to water for the latest complete month ranks against the same month in its earlier years. It is one of five classes: very low, low, normal, high, very high (FR: *très bas, bas, normal, haut, très haut*). A Groundwater body also has a Status, aggregated from its Stations. See `docs/adr/0001-groundwater-status-method.md`.
 _Avoid_: Alert, anomaly, condition, level
 
+**Assessed month** (FR: *mois évalué*):
+The calendar month a Station's Status rates: its most recent complete month with at least one measurement. It is always shown with the Status, e.g. "Février 2026".
+_Avoid_: Current month, reference month
+
+**Reference years** (FR: *années de référence*):
+The earlier years in which a Station has at least one reading in the same calendar month as its Assessed month. A Status needs at least 8 of them.
+_Avoid_: Baseline, reference period
+
+**Percentile** (FR: *centile*):
+Where the Assessed month's mean Depth to water ranks among the Station's Reference years, from 0 to 100. A high Percentile means more water than usual. It decides the Status class.
+_Avoid_: Rank, score
+
 **Insufficient history** (FR: *historique insuffisant*):
 The Status a Station gets when it doesn't have enough earlier years to rank the month. For a Groundwater body the equivalent is *insufficient data*.
 
