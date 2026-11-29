@@ -1,5 +1,6 @@
-// TypeScript view of contract/index.schema.json. The schema is the source of truth:
-// keep these types in step with it (the contract test checks the fixtures against it).
+// TypeScript view of contract/index.schema.json and contract/groundwater-bodies.schema.json.
+// The schemas are the source of truth: keep these types in step with them (the contract
+// test checks the fixtures against them).
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 
 export const SCHEMA_VERSION = 3

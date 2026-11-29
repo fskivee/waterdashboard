@@ -124,7 +124,8 @@ export default function OverviewMap({ stations, groundwaterBodies, formation }: 
           <Layer
             id="groundwater-bodies-highlight"
             type="line"
-            filter={['==', ['get', 'code'], hoveredBodyCode]}
+            // Filtered by Formation too, so a hidden body never stays outlined.
+            filter={['all', formationFilter, ['==', ['get', 'code'], hoveredBodyCode]]}
             paint={{ 'line-color': BODY_HIGHLIGHT_COLOR, 'line-width': 2.5 }}
           />
         </Source>

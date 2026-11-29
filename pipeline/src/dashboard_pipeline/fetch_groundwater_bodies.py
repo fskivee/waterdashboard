@@ -49,7 +49,7 @@ def geopackage_geometry(blob: bytes):
     return from_wkb(blob[8 + envelope_bytes:])
 
 
-def read_meso(gpkg_path: Path) -> list[dict]:
+def read_groundwater_bodies_gpkg(gpkg_path: Path) -> list[dict]:
     """One feature per Groundwater body of the description table, in WGS84."""
     with closing(sqlite3.connect(gpkg_path)) as db:
         descriptions = db.execute(
@@ -105,12 +105,12 @@ def main() -> None:
     args = parser.parse_args()
 
     with tempfile.TemporaryDirectory() as tmp:
-        zip_path = Path(tmp) / "meso.zip"
+        zip_path = Path(tmp) / "groundwater_bodies.zip"
         print(f"Downloading {MESO_GEOPACKAGE_URL}")
         urllib.request.urlretrieve(MESO_GEOPACKAGE_URL, zip_path)
         with zipfile.ZipFile(zip_path) as archive:
             archive.extract("MESO.gpkg", tmp)
-        features = read_meso(Path(tmp) / "MESO.gpkg")
+        features = read_groundwater_bodies_gpkg(Path(tmp) / "MESO.gpkg")
 
     collection = {"type": "FeatureCollection", "features": features}
     args.out.parent.mkdir(parents=True, exist_ok=True)
