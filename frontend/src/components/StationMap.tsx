@@ -1,4 +1,6 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
+import { setWorkerUrl } from 'maplibre-gl'
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { useMemo } from 'react'
 import Map, { Layer, NavigationControl, Source } from 'react-map-gl/maplibre'
 import type { FeatureCollection, Point } from 'geojson'
@@ -6,6 +8,10 @@ import type { StationEntry } from '../data/contract'
 
 // The only runtime call to an external service: OpenFreeMap basemap tiles.
 const BASEMAP_STYLE = 'https://tiles.openfreemap.org/styles/positron'
+
+// MapLibre 6 finds its worker at runtime, next to its own module file, so Vite never
+// emits it and the map stays blank. Importing it with ?url makes Vite ship the file.
+setWorkerUrl(maplibreWorkerUrl)
 
 // MapLibre's control tooltips default to English.
 const MAP_CONTROLS_FR = {
