@@ -16,3 +16,17 @@ A static dashboard of Wallonia's water monitoring data. A Python `pipeline/` tur
 - The site is fully static: everything the browser needs comes from the pipeline output. Runtime calls to external services are limited to basemap tiles.
 - Source attribution (SPW piezometric network and SPW MESO, CC-BY 4.0) stays visible in the UI footer.
 - The Status logic in `pipeline/` is tested with `pytest`. Run the tests after any change to it.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues (`fskivee/waterdashboard`), managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
