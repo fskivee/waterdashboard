@@ -125,6 +125,10 @@ def groundwater_body_geometry(bodies: list[GroundwaterBody]) -> dict:
     }
 
 
+def _write_compact_json(path: Path, content: dict) -> None:
+    path.write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def build(data_dir: Path, out_dir: Path) -> dict:
     """Turn the snapshot in `data_dir` into the output contract in `out_dir`."""
     stations = read_stations(data_dir / REGISTRY_PATH)
@@ -161,9 +165,7 @@ def build(data_dir: Path, out_dir: Path) -> dict:
         json.dumps(index, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )
     # Compact: the body areas are the largest file the overview loads.
-    (out_dir / "groundwater_bodies.geojson").write_text(
-        json.dumps(geometry, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
-    )
+    _write_compact_json(out_dir / "groundwater_bodies.geojson", geometry)
     # Compact too: each holds a daily Series. Files from an earlier run are cleared first,
     # so a Station that left the snapshot leaves no page behind.
     details_dir = out_dir / "stations"
@@ -171,7 +173,5 @@ def build(data_dir: Path, out_dir: Path) -> dict:
     for old in details_dir.glob("*.json"):
         old.unlink()
     for detail in details:
-        (details_dir / f"{detail['code']}.json").write_text(
-            json.dumps(detail, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
-        )
+        _write_compact_json(details_dir / f"{detail['code']}.json", detail)
     return index

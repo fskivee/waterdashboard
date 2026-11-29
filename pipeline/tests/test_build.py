@@ -173,10 +173,10 @@ def test_station_detail_carries_the_full_daily_series_of_depth_to_water(out_dir)
     assert series["depthToWaterM"][-3:] == [39.1, 39.105, 39.11]
 
 
-def test_station_without_ground_elevation_or_screen_has_null_details(out_dir):
+def test_registry_blanks_become_null_details(out_dir):
     detail = station_detail(out_dir, "PZ9003")
     assert detail["groundElevationM"] is None
-    assert detail["screenTopDepthM"] is None
+    assert detail["screenTopDepthM"] == 15.0
     assert detail["screenBottomDepthM"] is None
     assert detail["euDirectiveNetwork"] is False
 

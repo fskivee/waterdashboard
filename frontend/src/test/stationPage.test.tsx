@@ -77,6 +77,7 @@ describe('Station page', () => {
       'depthToWater: 49 valeurs, dernière 39.11',
     )
     expect(screen.getByRole('radio', { name: 'Profondeur de la nappe' })).toBeChecked()
+    expect(screen.getByText(/axe inversé : plus il y a d’eau, plus la courbe est haute/)).toBeInTheDocument()
   })
 
   it('switches the chart to Groundwater level, the ground elevation minus the depth', async () => {
@@ -86,6 +87,7 @@ describe('Station page', () => {
     expect(screen.getByTestId('series-chart')).toHaveTextContent(
       'groundwaterLevel: 49 valeurs, dernière 320.02',
     )
+    expect(screen.getByText(/altitude du sol moins la profondeur/)).toBeInTheDocument()
   })
 
   it('offers no Groundwater level for a Station without ground elevation', async () => {
@@ -94,7 +96,7 @@ describe('Station page', () => {
     expect(screen.queryByRole('radio', { name: 'Niveau piézométrique' })).not.toBeInTheDocument()
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
     expect(await wellDetail('Altitude du sol')).toBe('Non renseignée')
-    expect(await wellDetail('Crépine')).toBe('Non renseignée')
+    expect(await wellDetail('Crépine')).toBe('à partir de 15 m de profondeur')
     expect(await wellDetail('Réseau de la directive-cadre sur l’eau')).toBe('Non')
   })
 

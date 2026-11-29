@@ -1,9 +1,9 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useStationDetail } from '../data/client'
-import type { DashboardIndex, StationDetail } from '../data/contract'
+import type { DashboardIndex, IsoDate, StationDetail } from '../data/contract'
 import { formatMetresFr } from '../format'
-import { groundwaterLevelM, SERIES_QUANTITY_LABELS, type SeriesQuantity } from '../series'
+import { groundwaterLevelM, SERIES_QUANTITIES, type SeriesQuantity } from '../series'
 
 // ECharts is heavy; keep it out of the first chunk.
 const SeriesChart = lazy(() => import('../components/SeriesChart'))
@@ -13,9 +13,14 @@ const NOT_GIVEN = 'Non renseignée'
 const metresOrNotGiven = (metres: number | null) =>
   metres === null ? NOT_GIVEN : `${formatMetresFr(metres)} m`
 
-function screenInterval({ screenTopDepthM, screenBottomDepthM }: StationDetail): string {
-  if (screenTopDepthM === null || screenBottomDepthM === null) return NOT_GIVEN
-  return `de ${formatMetresFr(screenTopDepthM)} à ${formatMetresFr(screenBottomDepthM)} m de profondeur`
+/** The registry knows one end of the screen without the other for a few wells. */
+function screenInterval({ screenTopDepthM: top, screenBottomDepthM: bottom }: StationDetail): string {
+  if (top !== null && bottom !== null) {
+    return `de ${formatMetresFr(top)} à ${formatMetresFr(bottom)} m de profondeur`
+  }
+  if (top !== null) return `à partir de ${formatMetresFr(top)} m de profondeur`
+  if (bottom !== null) return `jusqu’à ${formatMetresFr(bottom)} m de profondeur`
+  return NOT_GIVEN
 }
 
 function euDirectiveNetwork({ euDirectiveNetwork }: StationDetail): string {
@@ -50,7 +55,7 @@ function WellDetails({ detail }: { detail: StationDetail }) {
   )
 }
 
-function SeriesSection({ detail }: { detail: StationDetail }) {
+function SeriesSection({ detail, asOf }: { detail: StationDetail; asOf: IsoDate }) {
   const { groundElevationM, series } = detail
   const [quantity, setQuantity] = useState<SeriesQuantity>('depthToWater')
   const groundwaterLevel = useMemo(
@@ -73,23 +78,22 @@ function SeriesSection({ detail }: { detail: StationDetail }) {
                 checked={shown === option}
                 onChange={() => setQuantity(option)}
               />
-              {SERIES_QUANTITY_LABELS[option]}
+              {SERIES_QUANTITIES[option].label}
             </label>
           ))}
         </div>
       )}
       <p className="muted chart-hint">
-        {shown === 'depthToWater'
-          ? 'Profondeur sous le sol, axe inversé : plus il y a d’eau, plus la courbe est haute.'
-          : 'Altitude de la nappe au-dessus du niveau de la mer : altitude du sol moins la profondeur.'}{' '}
+        {SERIES_QUANTITIES[shown].hint}{' '}
         Faites défiler ou pincez pour zoomer, glissez pour vous déplacer.
       </p>
       <div className="series-chart-frame">
         <Suspense fallback={<p className="map-loading">Chargement du graphique…</p>}>
           <SeriesChart
             dates={series.dates}
-            values={shown === 'groundwaterLevel' && groundwaterLevel ? groundwaterLevel : series.depthToWaterM}
+            values={groundwaterLevel && shown === 'groundwaterLevel' ? groundwaterLevel : series.depthToWaterM}
             quantity={shown}
+            asOf={asOf}
           />
         </Suspense>
       </div>
@@ -97,7 +101,7 @@ function SeriesSection({ detail }: { detail: StationDetail }) {
   )
 }
 
-function StationDetailSections({ code }: { code: string }) {
+function StationDetailSections({ code, asOf }: { code: string; asOf: IsoDate }) {
   const state = useStationDetail(code)
   if (state.kind === 'loading') return <p>Chargement des mesures…</p>
   if (state.kind === 'error') {
@@ -106,7 +110,7 @@ function StationDetailSections({ code }: { code: string }) {
   return (
     <>
       <h3>Chronique</h3>
-      <SeriesSection key={code} detail={state.detail} />
+      <SeriesSection key={code} detail={state.detail} asOf={asOf} />
       <h3>Caractéristiques de l’ouvrage</h3>
       <WellDetails detail={state.detail} />
     </>
@@ -129,7 +133,7 @@ export default function StationPage({ index }: { index: DashboardIndex }) {
           <p className="muted">
             {station.code} · {station.commune}
           </p>
-          <StationDetailSections code={station.code} />
+          <StationDetailSections code={station.code} asOf={index.asOf} />
         </>
       ) : (
         <p>Aucune station ne porte le code {code}.</p>

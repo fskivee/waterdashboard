@@ -7,7 +7,7 @@
  "formerCommune": "Gembloux",
  "nature": "PIEZOMETRE",
  "wellDepthM": 30.0,
- "screenTopDepthM": null,
+ "screenTopDepthM": 15.0,
  "screenBottomDepthM": null,
  "groundElevationM": null,
  "referenceElevationM": 160.5,

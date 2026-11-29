@@ -30,6 +30,10 @@ _Avoid_: Level, depth (unqualified)
 Elevation of the water table above sea level, in metres: ground elevation minus Depth to water. A larger value means more water.
 _Avoid_: Piezometric height, water height
 
+**Well depth** (FR: *profondeur de l'ouvrage*, registry `PROFONDEUR`):
+How far the well itself goes below ground, in metres. It is a fixed well detail, not a measurement: never call it Depth to water or plain "depth".
+_Avoid_: Depth (unqualified), total depth
+
 **Ground elevation** (FR: *altitude du sol*, registry `Z_TOPO`):
 Elevation of the ground surface at a Station above sea level, in metres. It turns Depth to water into Groundwater level; a Station without one has no Groundwater level.
 _Avoid_: Altitude (unqualified), height

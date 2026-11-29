@@ -9,18 +9,21 @@ import {
 /** Pipeline output is served next to the app, under data/. */
 const INDEX_URL = `${import.meta.env.BASE_URL}data/index.json`
 
-export async function fetchIndex(): Promise<DashboardIndex> {
-  const response = await fetch(INDEX_URL)
+/** A contract file that carries the schema version, refused if the version differs. */
+async function fetchVersioned<T extends { schemaVersion: number }>(url: string): Promise<T> {
+  const response = await fetch(url)
   if (!response.ok) {
-    throw new Error(`GET ${INDEX_URL}: HTTP ${response.status}`)
+    throw new Error(`GET ${url}: HTTP ${response.status}`)
   }
-  const index = (await response.json()) as DashboardIndex
-  if (index.schemaVersion !== SCHEMA_VERSION) {
-    throw new Error(
-      `Index schema version ${index.schemaVersion}, expected ${SCHEMA_VERSION}`,
-    )
+  const content = (await response.json()) as T
+  if (content.schemaVersion !== SCHEMA_VERSION) {
+    throw new Error(`${url}: schema version ${content.schemaVersion}, expected ${SCHEMA_VERSION}`)
   }
-  return index
+  return content
+}
+
+export function fetchIndex(): Promise<DashboardIndex> {
+  return fetchVersioned<DashboardIndex>(INDEX_URL)
 }
 
 export type IndexState =
@@ -80,17 +83,8 @@ const stationDetailUrl = (code: string) =>
   `${import.meta.env.BASE_URL}data/stations/${encodeURIComponent(code)}.json`
 
 /** One Station's detail file, fetched only when its Station page opens. */
-export async function fetchStationDetail(code: string): Promise<StationDetail> {
-  const url = stationDetailUrl(code)
-  const response = await fetch(url)
-  if (!response.ok) {
-    throw new Error(`GET ${url}: HTTP ${response.status}`)
-  }
-  const detail = (await response.json()) as StationDetail
-  if (detail.schemaVersion !== SCHEMA_VERSION) {
-    throw new Error(`Station detail schema version ${detail.schemaVersion}, expected ${SCHEMA_VERSION}`)
-  }
-  return detail
+export function fetchStationDetail(code: string): Promise<StationDetail> {
+  return fetchVersioned<StationDetail>(stationDetailUrl(code))
 }
 
 export type StationDetailState =

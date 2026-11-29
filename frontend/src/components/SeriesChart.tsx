@@ -8,7 +8,7 @@ import langFR from 'echarts/lib/i18n/langFR.js'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { IsoDate } from '../data/contract'
 import { formatDateFr, formatMetresFr } from '../format'
-import { SERIES_QUANTITY_LABELS, type SeriesQuantity } from '../series'
+import { SERIES_QUANTITIES, type SeriesQuantity } from '../series'
 
 echarts.use([LineChart, GridComponent, DataZoomComponent, TooltipComponent, CanvasRenderer])
 echarts.registerLocale('FR', langFR)
@@ -17,12 +17,15 @@ const LINE_COLOR = '#2166ac'
 
 interface SeriesChartProps {
   dates: IsoDate[]
-  /** Metres, one per date, of the given quantity. */
+  /** One per date, in metres: the Depth to water or the Groundwater level, as `quantity` says. */
   values: number[]
   quantity: SeriesQuantity
+  /** The time axis runs to the As-of date, so a Stale Station's Series visibly stops short. */
+  asOf: IsoDate
 }
 
-export default function SeriesChart({ dates, values, quantity }: SeriesChartProps) {
+export default function SeriesChart({ dates, values, quantity, asOf }: SeriesChartProps) {
+  const presentation = SERIES_QUANTITIES[quantity]
   const container = useRef<HTMLDivElement>(null)
   const chart = useRef<echarts.ECharts | null>(null)
 
@@ -50,18 +53,17 @@ export default function SeriesChart({ dates, values, quantity }: SeriesChartProp
           const [point] = params as { value: [IsoDate, number] }[]
           if (!point) return ''
           const [date, metres] = point.value
-          return `${formatDateFr(date)}<br/>${SERIES_QUANTITY_LABELS[quantity]} : <b>${formatMetresFr(metres)} m</b>`
+          return `${formatDateFr(date)}<br/>${presentation.label} : <b>${formatMetresFr(metres)} m</b>`
         },
       },
-      xAxis: { type: 'time' },
+      xAxis: { type: 'time', max: asOf },
       yAxis: {
         type: 'value',
         scale: true,
-        inverse: quantity === 'depthToWater',
-        name:
-          quantity === 'depthToWater' ? 'Profondeur (m sous le sol)' : 'Niveau piézométrique (m)',
-        // 'start' of an inverted axis is its top, where the name reads best.
-        nameLocation: quantity === 'depthToWater' ? 'start' : 'end',
+        inverse: presentation.inverted,
+        name: presentation.axisName,
+        // The name goes on top: that is the 'start' of an inverted axis.
+        nameLocation: presentation.inverted ? 'start' : 'end',
         nameTextStyle: { align: 'left' },
         axisLabel: { formatter: (metres: number) => formatMetresFr(metres) },
       },
@@ -72,7 +74,7 @@ export default function SeriesChart({ dates, values, quantity }: SeriesChartProp
       series: [
         {
           type: 'line',
-          name: SERIES_QUANTITY_LABELS[quantity],
+          name: presentation.label,
           data: dates.map((date, i) => [date, values[i]]),
           showSymbol: false,
           sampling: 'lttb',
@@ -81,14 +83,14 @@ export default function SeriesChart({ dates, values, quantity }: SeriesChartProp
         },
       ],
     })
-  }, [dates, values, quantity])
+  }, [dates, values, presentation, asOf])
 
   return (
     <div
       ref={container}
       className="series-chart"
       role="img"
-      aria-label={`Chronique : ${SERIES_QUANTITY_LABELS[quantity].toLowerCase()} au fil du temps`}
+      aria-label={`Chronique : ${presentation.label.toLowerCase()} au fil du temps`}
     />
   )
 }
