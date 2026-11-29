@@ -12,6 +12,10 @@ _Avoid_: Site, point, sensor
 The time-ordered sequence of measurements of one quantity at one Station.
 _Avoid_: Chronicle, history, dataset
 
+**Station registry** (FR: *couche carto Stations*, `RES_PIEZO__STATIONS`):
+The SPW layer that lists each Station's metadata: code, name, commune, coordinates and well details. A Station's code is its registry `ID_PZ` with a `PZ` prefix. A Station appears on the dashboard only when it has both a registry entry and a Series.
+_Avoid_: Catalogue, inventory
+
 ## Groundwater
 
 **Groundwater body** (FR: *masse d'eau souterraine*, code `CODE_MESO`):

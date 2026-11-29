@@ -1,0 +1,24 @@
+[project]
+name = "dashboard-pipeline"
+version = "0.1.0"
+description = "Turns the raw SPW snapshots in data/ into the dashboard's JSON output contract."
+requires-python = ">=3.12"
+dependencies = [
+    "jsonschema>=4.23",
+    "openpyxl>=3.1",
+    "pyproj>=3.7",
+    "pyshp>=2.3",
+]
+
+[project.scripts]
+build-data = "dashboard_pipeline.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

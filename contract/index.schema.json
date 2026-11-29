@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fskivee.github.io/waterdashboard/contract/index.schema.json",
+  "title": "Dashboard index",
+  "description": "The index the pipeline writes and the web app loads on start. Bump schemaVersion on any breaking change.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "asOf", "attributions", "stations"],
+  "properties": {
+    "schemaVersion": {
+      "description": "Version of this contract.",
+      "const": 1
+    },
+    "asOf": {
+      "description": "As-of date: the latest measurement across all Series (ISO date).",
+      "$ref": "#/$defs/isoDate"
+    },
+    "attributions": {
+      "description": "Data sources to credit in the UI footer.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/attribution" }
+    },
+    "stations": {
+      "description": "Every Station that has both registry metadata and a Series.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/station" }
+    }
+  },
+  "$defs": {
+    "isoDate": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "properties": {
+        "label": { "description": "French credit text.", "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" },
+        "licence": { "description": "Licence name, when the source states one.", "type": "string" }
+      }
+    },
+    "station": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "name", "commune", "longitude", "latitude", "lastMeasurementDate"],
+      "properties": {
+        "code": { "description": "Station code, e.g. PZ1095.", "type": "string", "pattern": "^PZ\\d+$" },
+        "name": { "type": "string" },
+        "commune": { "type": "string" },
+        "longitude": { "description": "WGS84 longitude, degrees.", "type": "number", "minimum": -180, "maximum": 180 },
+        "latitude": { "description": "WGS84 latitude, degrees.", "type": "number", "minimum": -90, "maximum": 90 },
+        "lastMeasurementDate": { "$ref": "#/$defs/isoDate" }
+      }
+    }
+  }
+}

@@ -152,7 +152,7 @@ The import report is a pipeline output for the maintainer. It isn't part of the 
 ## Further Notes
 
 - The snapshot ends 2026-03-11, so the first published Status is for **February 2026**.
-- Six Series have no Station metadata (e.g. PZ106977, PZ17548) and three Stations have no Series. The import report should list them every run so the maintainer can ask SPW about them.
+- Six Series have no Station metadata (e.g. PZ106977, PZ17548) and two Stations have no Series (PZ20202, PZ5889). PZ10078's Series is delivered as `Chroniques_piézométriques.xlsx` rather than a `DESO_*` file, so Series are identified by their header, not their file name. The import report should list them every run so the maintainer can ask SPW about them.
 - Three Groundwater bodies (BERWE032, BERWM094, BERWM102) have no Stations, so they always show as having no data.
 - The MESO geometry is flattened and stacked bodies overlap, which is why the Formation filter exists.
 - Before release, confirm the licence and attribution wording for the piezometric network data with SPW. The MESO layer is explicitly CC-BY 4.0.

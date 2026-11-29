@@ -1,0 +1,21 @@
+"""The output contract shared with the web app (`contract/` at the repo root)."""
+
+import json
+from functools import cache
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+SCHEMA_VERSION = 1
+CONTRACT_DIR = Path(__file__).resolve().parents[3] / "contract"
+
+
+@cache
+def _index_validator() -> Draft202012Validator:
+    schema = json.loads((CONTRACT_DIR / "index.schema.json").read_text(encoding="utf-8"))
+    return Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
+
+
+def validate_index(index: dict) -> None:
+    """Raise jsonschema.ValidationError if `index` breaks the contract."""
+    _index_validator().validate(index)

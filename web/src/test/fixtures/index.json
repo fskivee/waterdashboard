@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-03-11",
+  "attributions": [
+    {
+      "label": "Réseau piézométrique : Service public de Wallonie (SPW), Direction des Eaux souterraines"
+    },
+    {
+      "label": "Masses d'eau souterraine (MESO) : Service public de Wallonie (SPW)",
+      "url": "https://geoportail.wallonie.be/catalogue/05ad72e3-95f8-4188-9ef2-7ac442fb30ad.html",
+      "licence": "CC-BY 4.0"
+    }
+  ],
+  "stations": [
+    {
+      "code": "PZ1095",
+      "name": "BEAUBAN",
+      "commune": "Florenville",
+      "longitude": 5.294495,
+      "latitude": 49.688369,
+      "lastMeasurementDate": "2026-03-11"
+    },
+    {
+      "code": "PZ1220",
+      "name": "FORAGE F4 HERINNES",
+      "commune": "Pecq",
+      "longitude": 3.369677,
+      "latitude": 50.720067,
+      "lastMeasurementDate": "2025-12-31"
+    }
+  ]
+}
