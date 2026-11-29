@@ -1,0 +1,46 @@
+# Water Dashboard
+
+A dashboard of Wallonia's water monitoring data, aimed at water managers and hydrogeologists, with a public-friendly "status now" view. The first dataset is groundwater levels; more datasets will follow.
+
+## Monitoring
+
+**Station** (FR: *station*, *ouvrage*):
+A fixed monitoring point where a quantity is measured repeatedly over time. For groundwater, a Station is a well (piezometer).
+_Avoid_: Site, point, sensor
+
+**Series** (FR: *chronique*):
+The time-ordered sequence of measurements of one quantity at one Station.
+_Avoid_: Chronicle, history, dataset
+
+## Groundwater
+
+**Groundwater body** (FR: *masse d'eau souterraine*, code `CODE_MESO`):
+A regulatory unit of aquifer used for water-directive reporting, identified by a code such as `BERWM021` (FR: *code masse d'eau*) and an official name. Every groundwater Station belongs to at most one. Groundwater bodies can be stacked, so a single place on the map can sit above several of them at different depths.
+_Avoid_: Aquifer, basin, zone, MESO (as a noun)
+
+**Depth to water** (FR: *profondeur*):
+Distance from ground surface down to the water table, in metres. A larger value means less water.
+_Avoid_: Level, depth (unqualified)
+
+**Groundwater level** (FR: *niveau piézométrique*, *cote*):
+Elevation of the water table above sea level, in metres: ground elevation minus Depth to water. A larger value means more water.
+_Avoid_: Piezometric height, water height
+
+**Formation** (FR: *formation aquifère*):
+The geological family a Groundwater body belongs to (e.g. Chalk of the Cretaceous, Primary limestones, Quaternary deposits). It's used to separate stacked Groundwater bodies on the map.
+_Avoid_: Layer, aquifer type
+
+**Status** (FR: *état*):
+How a Station's mean Depth to water for the latest complete month ranks against the same month in its earlier years. It is one of five classes: very low, low, normal, high, very high (FR: *très bas, bas, normal, haut, très haut*). A Groundwater body also has a Status, aggregated from its Stations. See `docs/adr/0001-groundwater-status-method.md`.
+_Avoid_: Alert, anomaly, condition, level
+
+**Insufficient history** (FR: *historique insuffisant*):
+The Status a Station gets when it doesn't have enough earlier years to rank the month. For a Groundwater body the equivalent is *insufficient data*.
+
+**Stale** (FR: *obsolète*):
+Said of a Station whose last measurement is much older than the dashboard's as-of date. A stale Station keeps its last Status but is left out of Groundwater body rollups.
+_Avoid_: Inactive, offline, dead
+
+**As-of date** (FR: *date de référence*):
+The date of the most recent measurement in the imported data, shared by the whole dashboard.
+_Avoid_: Today, current date
