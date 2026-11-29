@@ -11,7 +11,7 @@ import type { FeatureCollection, Point } from 'geojson'
 import { useNavigate } from 'react-router'
 import { useGroundwaterBodyGeometry } from '../data/client'
 import type { GroundwaterBodyEntry, StationEntry } from '../data/contract'
-import { groundwaterBodyPath } from '../routes'
+import { groundwaterBodyPath, stationPath } from '../routes'
 import { stationDotStyle } from '../status'
 import GroundwaterBodyTooltip from './GroundwaterBodyTooltip'
 import {
@@ -83,7 +83,9 @@ export default function OverviewMap({ stations, groundwaterBodies, formation }: 
     (event: MapLayerMouseEvent) => {
       const feature = event.features?.[0]
       const code = feature?.properties?.code as string | undefined
-      if (feature?.layer.id === BODIES_LAYER && code) navigate(groundwaterBodyPath(code))
+      // A Station dot drawn over a body opens the Station, as its tooltip promises.
+      if (feature?.layer.id === STATIONS_LAYER && code) navigate(stationPath(code))
+      else if (feature?.layer.id === BODIES_LAYER && code) navigate(groundwaterBodyPath(code))
     },
     [navigate],
   )

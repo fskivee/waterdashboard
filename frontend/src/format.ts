@@ -27,3 +27,11 @@ const areaFr = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 1 })
 export function formatAreaKm2(areaKm2: number): string {
   return `${areaFr.format(areaKm2)} km²`
 }
+
+// Millimetres are the precision SPW measures to.
+const metresFr = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 3 })
+
+/** 76.6 -> "76,6", 359.13 -> "359,13". */
+export function formatMetresFr(metres: number): string {
+  return metresFr.format(metres)
+}

@@ -7,7 +7,11 @@ import jsonschema
 import pytest
 
 from dashboard_pipeline.build import build
-from dashboard_pipeline.contract import validate_groundwater_body_geometry, validate_index
+from dashboard_pipeline.contract import (
+    validate_groundwater_body_geometry,
+    validate_index,
+    validate_station_detail,
+)
 
 SNAPSHOT = Path(__file__).parent / "fixtures" / "snapshot"
 
@@ -126,6 +130,55 @@ def test_map_geometry_has_one_area_per_body_keyed_by_code_with_its_formation(out
         {"code": "BERWM094", "formation": "Formations du Secondaire Jurassique"},
     ]
     assert all(f["geometry"]["type"] in ("Polygon", "MultiPolygon") for f in geometry["features"])
+
+
+def station_detail(out_dir, code) -> dict:
+    return json.loads((out_dir / "stations" / f"{code}.json").read_text(encoding="utf-8"))
+
+
+def test_one_contract_valid_detail_file_per_station_on_the_dashboard(out_dir, index):
+    written = sorted(path.stem for path in (out_dir / "stations").glob("*.json"))
+    assert written == [s["code"] for s in index["stations"]]
+    for code in written:
+        validate_station_detail(station_detail(out_dir, code))
+
+
+def test_station_detail_carries_the_well_details_from_the_registry(out_dir):
+    detail = station_detail(out_dir, "PZ1095")
+    assert {k: v for k, v in detail.items() if k != "series"} == {
+        "schemaVersion": 3,
+        "code": "PZ1095",
+        "name": "BEAUBAN",
+        "wellCode": "67/7/6/003",
+        "commune": "Florenville",
+        "formerCommune": "Florenville",
+        "nature": "PUITS FORE",
+        "wellDepthM": 76.6,
+        "screenTopDepthM": 38.0,
+        "screenBottomDepthM": 76.6,
+        "groundElevationM": 359.13,
+        "referenceElevationM": 359.7,
+        "euDirectiveNetwork": True,
+        "readingMethod": "automatique avec télétransmission des données",
+    }
+
+
+def test_station_detail_carries_the_full_daily_series_of_depth_to_water(out_dir):
+    series = station_detail(out_dir, "PZ1095")["series"]
+    # 1 + 16 + 1 monthly readings, the 28 days of February 2026, then 3 days of March.
+    assert len(series["dates"]) == len(series["depthToWaterM"]) == 49
+    assert series["dates"][:2] == ["2010-01-20", "2010-02-15"]
+    assert series["dates"][-1] == "2026-03-11"
+    # The spreadsheet's decimal noise (39.105000000000004) is gone.
+    assert series["depthToWaterM"][-3:] == [39.1, 39.105, 39.11]
+
+
+def test_station_without_ground_elevation_or_screen_has_null_details(out_dir):
+    detail = station_detail(out_dir, "PZ9003")
+    assert detail["groundElevationM"] is None
+    assert detail["screenTopDepthM"] is None
+    assert detail["screenBottomDepthM"] is None
+    assert detail["euDirectiveNetwork"] is False
 
 
 def test_contract_rejects_an_index_without_schema_version(index):

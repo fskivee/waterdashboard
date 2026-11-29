@@ -1,4 +1,5 @@
-// TypeScript view of contract/index.schema.json and contract/groundwater-bodies.schema.json.
+// TypeScript view of contract/index.schema.json, contract/groundwater-bodies.schema.json
+// and contract/station-detail.schema.json.
 // The schemas are the source of truth: keep these types in step with them (the contract
 // test checks the fixtures against them).
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
@@ -82,3 +83,36 @@ export type GroundwaterBodyGeometry = FeatureCollection<
   Polygon | MultiPolygon,
   { code: string; formation: string }
 >
+
+/** stations/<code>.json: one Station's well details and full daily Series (contract/station-detail.schema.json). */
+export interface StationDetail {
+  schemaVersion: typeof SCHEMA_VERSION
+  /** Station code, e.g. "PZ1095". */
+  code: string
+  name: string
+  /** SPW well code, e.g. "67/7/6/003". */
+  wellCode: string
+  commune: string
+  formerCommune: string
+  /** Kind of well, as SPW names it, e.g. "PUITS FORE". */
+  nature: string
+  /** Total depth of the well below ground, m. Not a Depth to water. */
+  wellDepthM: number | null
+  /** Screen interval below ground, m. */
+  screenTopDepthM: number | null
+  screenBottomDepthM: number | null
+  /** Ground elevation, m; null means no Groundwater level. */
+  groundElevationM: number | null
+  /** Elevation of the measuring reference point, m. */
+  referenceElevationM: number | null
+  /** Part of the network reported under the EU Water Framework Directive. */
+  euDirectiveNetwork: boolean | null
+  /** How the well is read, e.g. "manuel". */
+  readingMethod: string
+  /** The full daily Series, oldest first, as two parallel arrays. */
+  series: {
+    dates: IsoDate[]
+    /** m; a larger value means less water. */
+    depthToWaterM: number[]
+  }
+}

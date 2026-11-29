@@ -92,6 +92,14 @@ describe('overview', () => {
     expect(countOf('Obsolète')).toBe('1')
   })
 
+  it('loads without fetching any Station detail', async () => {
+    render(<App />)
+    await screen.findByTestId('overview-map')
+    const urls = vi.mocked(fetch).mock.calls.map(([url]) => String(url))
+    expect(urls.some((url) => url.endsWith('data/index.json'))).toBe(true)
+    expect(urls.filter((url) => url.includes('/stations/'))).toEqual([])
+  })
+
   it('credits both SPW sources in the footer', async () => {
     render(<App />)
     const footer = await screen.findByRole('contentinfo')

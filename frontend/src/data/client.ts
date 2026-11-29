@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
-import { SCHEMA_VERSION, type DashboardIndex, type GroundwaterBodyGeometry } from './contract'
+import {
+  SCHEMA_VERSION,
+  type DashboardIndex,
+  type GroundwaterBodyGeometry,
+  type StationDetail,
+} from './contract'
 
 /** Pipeline output is served next to the app, under data/. */
 const INDEX_URL = `${import.meta.env.BASE_URL}data/index.json`
@@ -69,4 +74,45 @@ export function useGroundwaterBodyGeometry(): GroundwaterBodyGeometry | undefine
     }
   }, [])
   return geometry
+}
+
+const stationDetailUrl = (code: string) =>
+  `${import.meta.env.BASE_URL}data/stations/${encodeURIComponent(code)}.json`
+
+/** One Station's detail file, fetched only when its Station page opens. */
+export async function fetchStationDetail(code: string): Promise<StationDetail> {
+  const url = stationDetailUrl(code)
+  const response = await fetch(url)
+  if (!response.ok) {
+    throw new Error(`GET ${url}: HTTP ${response.status}`)
+  }
+  const detail = (await response.json()) as StationDetail
+  if (detail.schemaVersion !== SCHEMA_VERSION) {
+    throw new Error(`Station detail schema version ${detail.schemaVersion}, expected ${SCHEMA_VERSION}`)
+  }
+  return detail
+}
+
+export type StationDetailState =
+  | { kind: 'loading' }
+  | { kind: 'ready'; detail: StationDetail }
+  | { kind: 'error'; error: Error }
+
+export function useStationDetail(code: string): StationDetailState {
+  const [state, setState] = useState<{ code: string; state: StationDetailState }>({
+    code,
+    state: { kind: 'loading' },
+  })
+  useEffect(() => {
+    let cancelled = false
+    fetchStationDetail(code).then(
+      (detail) => !cancelled && setState({ code, state: { kind: 'ready', detail } }),
+      (error: Error) => !cancelled && setState({ code, state: { kind: 'error', error } }),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [code])
+  // A detail still on screen from the previous Station is not this Station's.
+  return state.code === code ? state.state : { kind: 'loading' }
 }

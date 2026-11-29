@@ -4,7 +4,8 @@ import { useIndex } from './data/client'
 import GroundwaterBodyPage from './pages/GroundwaterBodyPage'
 import NotFoundPage from './pages/NotFoundPage'
 import OverviewPage from './pages/OverviewPage'
-import { GROUNDWATER_BODY_ROUTE } from './routes'
+import StationPage from './pages/StationPage'
+import { GROUNDWATER_BODY_ROUTE, STATION_ROUTE } from './routes'
 
 export default function App() {
   const state = useIndex()
@@ -26,6 +27,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<OverviewPage index={state.index} />} />
               <Route path={GROUNDWATER_BODY_ROUTE} element={<GroundwaterBodyPage index={state.index} />} />
+              <Route path={STATION_ROUTE} element={<StationPage index={state.index} />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </HashRouter>
